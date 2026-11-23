@@ -1,24 +1,19 @@
 using _0_Framework.Application;
-using _0_Framework.Infrastructure;
 using _01_MROQuery.Contracts.City;
 using _01_MROQuery.Contracts.Station;
-using BasicDataManagement.Application.Contracts.Entiti;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using OrganizationManagement.Application.Contracts.Country;
 using OrganizationManagement.Application.Contracts.Organization;
 using OrganizationManagement.Configuration.Permissions;
-using OrganizationManagement.Domain.OrganizationAgg;
 using PartManagement.Application.Contracts.Stock.Commands;
 using PartManagement.Application.Contracts.Stock.DTOs;
+using PartManagement.Application.Contracts.Stock.Putaway;
 using PartManagement.Application.Contracts.Stock.StockType;
 using PartManagement.Application.Contracts.Stock.Store;
 using PartManagement.Application.Contracts.Stock.StoreZone;
+using PartManagement.Application.Stock.Services;
 using PartManagement.Configuration.Permissions;
-using PartManagement.Domain.Stock.StoreAgg;
-using PartManagement.Domain.StockAgg.StoreAgg;
 using PartManagement.Domain.StockAgg.StoreAgg.Enum;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,6 +43,7 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
         private readonly IStoreZoneApplication _storeZoneApplication;
         private readonly ICityQuery _cityQuery;
         private readonly IStationQuery _stationQuery;
+        private readonly IPutawayService _putawayService;
 
         public IndexModel(
             IStoreApplication storeApplication,
@@ -55,7 +51,8 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
             IOrganizationApplication organizationApplication,
             IAuthHelper authHelper,
             IStoreZoneApplication storeZoneApplication,
-            ICityQuery cityQuery, IStationQuery stationQuery)
+            ICityQuery cityQuery, IStationQuery stationQuery,
+            IPutawayService putawayService)
         {
             _storeApplication = storeApplication;
             _stockTypeApplication = stockTypeApplication;
@@ -64,13 +61,14 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
             _storeZoneApplication = storeZoneApplication;
             _cityQuery = cityQuery;
             _stationQuery = stationQuery;
+            _putawayService = putawayService;
         }
 
         public void OnGet()
         {
             Organizations = new SelectList(_organizationApplication.GetOrganizations(), "Id", "NameEn");
             StockTypes = new SelectList(_stockTypeApplication.GetStockTypesBy(SearchModel.OrganizationId), "Id", "Name");
-            
+
             //Stations = new SelectList(_stationQuery.GetAll(), "Id", "Display");
             Stores = _storeApplication.Search(SearchModel);
         }
@@ -81,8 +79,9 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
                 .Select(o => new OrganizationSimpleDto { Id = o.Id, NameEn = o.NameEn }).ToList();
             var cities = _cityQuery.GetAll().Select(c => new CitySimpleDto { Id = c.Id, Display = c.Display }).ToList();
             //var stations = _stationQuery.GetAll().Select(c => new StationSimpleDto { Id = c.Id, Display = c.Display }).ToList();
-            // لیست انبارها برای Parent
-            
+            var parentStores = _storeApplication.GetStoresForParent(_authHelper.CurrentAccountOrganizationId());
+
+
             var command = new CreateStore
             {
                 OrganizationId = _authHelper.CurrentAccountOrganizationId(),
@@ -92,9 +91,7 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
                 StockTypes = new List<StockTypeViewModel>(),
                 Cities = cities,
                 //Stations = stations
-                ParentStores = _storeApplication.GetStoresForParent
-                                (_authHelper.CurrentAccountOrganizationId())
-
+                ParentStores = parentStores
             };
 
             if (command.OrganizationId.HasValue)
@@ -141,7 +138,7 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
             // نمایش ایستگاه فعلی (برای tom-select-ajax)
             if (store.StationId > 0)
             {
-                var station = _stationQuery.GetById(store.StationId); 
+                var station = _stationQuery.GetById(store.StationId);
                 store.StationDisplay = station?.Display;
             }
 
@@ -202,23 +199,18 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
             var receiving = new UpdateStoreReceivingPolicyCommand
             {
                 StoreId = id,
-                InspectionMode = store.ReceivingInspectionMode ?? InspectionMode.None,
+                InspectionMode = store.ReceivingInspectionMode,
                 InspectionDeadlineHours = store.InspectionDeadlineHours,
-                AllowOneStepReceiveAndInspect = store.AllowOneStepReceiveAndInspect ?? false,
+                AllowOneStepReceiveAndInspect = store.AllowOneStepReceiveAndInspect,
                 DefaultReceivingHoldZoneId = store.DefaultReceivingHoldZoneId
             };
 
             var placement = new UpdateStorePlacementPolicyCommand
             {
                 StoreId = id,
-                Mode = store.PlacementMode ?? PlacementPolicyMode.Off,
-                UseAtaChapter = store.UseAtaChapter ?? false,
-                UseKeywordGroup = store.UseKeywordGroup ?? false,
-                UseStockType = store.UseStockType ?? false,
-                UseAircraftModel = store.UseAircraftModel ?? false,
-                UsePartPhysical = store.UsePartPhysical ?? false,
-                UseLocationKind = store.UseLocationKind ?? false,
-                UseEnvironmentalClass = store.UseEnvironmentalClass ?? false
+                Criteria = store.PlacementCriteria != null && store.PlacementCriteria.Any()
+                    ? store.PlacementCriteria
+                    : DefaultPlacementCriteria()
             };
 
             var zones = (_storeZoneApplication.GetByStore(id) ?? new List<StoreZoneDto>())
@@ -226,27 +218,78 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
                             (z.ZoneType == ZoneType.ReceivingHold || z.ZoneType == ZoneType.Quarantine))
                 .ToList();
 
-            var model = new StorePoliciesViewModel
+            return Partial("./Policies", new StorePoliciesViewModel
             {
                 StoreId = id,
                 StoreName = store.Name,
                 Receiving = receiving,
                 Placement = placement,
                 HoldZones = zones
-            };
-
-            return Partial("./Policies", model);
+            });
         }
 
-        public JsonResult OnPostReceivingPolicy(UpdateStoreReceivingPolicyCommand command)
+        private static List<PlacementCriterionDto> DefaultPlacementCriteria()
+        {
+            return new List<PlacementCriterionDto>
+                {
+            new() { Type = CriterionType.HazardClass, Enforcement = CriterionEnforcement.Off, Priority = 1 },
+            new() { Type = CriterionType.EsdSensitive, Enforcement = CriterionEnforcement.Off, Priority = 2 },
+            new() { Type = CriterionType.ShelfLife, Enforcement = CriterionEnforcement.Off, Priority = 3 },
+            new() { Type = CriterionType.EnvironmentalClass, Enforcement = CriterionEnforcement.Off, Priority = 4 },
+            new() { Type = CriterionType.StockType, Enforcement = CriterionEnforcement.Off, Priority = 5 },
+            new() { Type = CriterionType.LocationKind, Enforcement = CriterionEnforcement.Off, Priority = 6 },
+            new() { Type = CriterionType.PartPhysical, Enforcement = CriterionEnforcement.Off, Priority = 7 },
+            new() { Type = CriterionType.AircraftModel, Enforcement = CriterionEnforcement.Off, Priority = 8 },
+            new() { Type = CriterionType.AtaChapter, Enforcement = CriterionEnforcement.Off, Priority = 9 },
+            new() { Type = CriterionType.KeywordGroup, Enforcement = CriterionEnforcement.Off, Priority = 10 },
+                };
+        }
+
+        public IActionResult OnPostReceivingPolicy(UpdateStoreReceivingPolicyCommand command)
         {
             var result = _storeApplication.UpdateReceivingPolicy(command);
             return new JsonResult(result);
         }
 
-        public JsonResult OnPostPlacementPolicy(UpdateStorePlacementPolicyCommand command)
+        public IActionResult OnPostPlacementPolicy(UpdateStorePlacementPolicyCommand command)
         {
             var result = _storeApplication.UpdatePlacementPolicy(command);
+            return new JsonResult(result);
+        }
+
+
+
+        /// <summary>
+        /// تست دستی Putaway:
+        /// /Administration/Part/Stock/Stores?handler=SuggestPutaway&amp;storeId=1&amp;isHazardous=false&amp;isEsd=true
+        /// </summary>
+        public IActionResult OnGetSuggestPutaway(
+            long storeId,
+            long? ataChapterId = null,
+            long? aircraftModelId = null,
+            string keywordGroup = null,
+            long? stockTypeId = null,
+            bool isHazardous = false,
+            bool isEsd = false,
+            bool hasShelfLife = false,
+            decimal? weightKg = null,
+            decimal? volumeM3 = null)
+        {
+            var request = new PutawayRequestDto
+            {
+                StoreId = storeId,
+                AtaChapterId = ataChapterId,
+                AircraftModelId = aircraftModelId,
+                KeywordGroup = keywordGroup,
+                StockTypeId = stockTypeId,
+                IsHazardous = isHazardous,
+                IsEsdSensitive = isEsd,
+                HasShelfLife = hasShelfLife,
+                WeightKg = weightKg,
+                VolumeM3 = volumeM3
+            };
+
+            var result = _putawayService.Suggest(request);
             return new JsonResult(result);
         }
     }
@@ -259,4 +302,6 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
         public UpdateStorePlacementPolicyCommand Placement { get; set; }
         public List<StoreZoneDto> HoldZones { get; set; } = new();
     }
+
+
 }

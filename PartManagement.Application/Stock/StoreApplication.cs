@@ -8,6 +8,7 @@ using PartManagement.Application.Contracts.Stock.StockType;
 using PartManagement.Application.Contracts.Stock.Store;
 using PartManagement.Domain.Stock.StoreAgg;
 using PartManagement.Domain.StockAgg.StoreAgg;
+using PartManagement.Domain.StockAgg.StoreAgg.Enum;
 
 namespace PartManagement.Application.Stock
 {
@@ -19,6 +20,8 @@ namespace PartManagement.Application.Stock
         private readonly IStoreZoneRepository _storeZoneRepository;
         private readonly ICityQuery _cityQuery;
         private readonly IStationQuery _stationQuery;
+
+        public List<PlacementCriterionDto> PlacementCriteria { get; private set; }
 
         public StoreApplication(
             IStoreRepository storeRepository,
@@ -121,6 +124,9 @@ namespace PartManagement.Application.Stock
             string organizationName = null;
             if (store.OrganizationId.HasValue)
                 organizationName = _organizationQuery.GetNameEn(store.OrganizationId.Value);
+           
+
+            store.EnsureDefaultPolicies();
 
             return new EditStore
             {
@@ -140,27 +146,33 @@ namespace PartManagement.Application.Stock
                 ProviderId = store.ProviderId,
                 StockTypeIds = store.StoreStockTypes?
                     .Select(x => x.StockTypeId).ToList() ?? new List<long>(),
+
                 NotToSearchBySpecificStore = store.NotToSearchBySpecificStore,
                 AutomaticRequestOrder = store.AutomaticRequestOrder,
 
-                ReceivingInspectionMode = store.ReceivingPolicy?.InspectionMode,
+                // Receiving (مدل قدیم Receiving سر جایش)
+                ReceivingInspectionMode = store.ReceivingPolicy?.InspectionMode ?? InspectionMode.None,
                 InspectionDeadlineHours = store.ReceivingPolicy?.InspectionDeadlineHours,
-                AllowOneStepReceiveAndInspect = store.ReceivingPolicy?.AllowOneStepReceiveAndInspect,
+                AllowOneStepReceiveAndInspect = store.ReceivingPolicy?.AllowOneStepReceiveAndInspect ?? false,
                 DefaultReceivingHoldZoneId = store.ReceivingPolicy?.DefaultReceivingHoldZoneId,
 
-                PlacementMode = store.PlacementPolicy?.Mode,
-                UseAtaChapter = store.PlacementPolicy?.UseAtaChapter,
-                UseKeywordGroup = store.PlacementPolicy?.UseKeywordGroup,
-                UseStockType = store.PlacementPolicy?.UseStockType,
-                UseAircraftModel = store.PlacementPolicy?.UseAircraftModel,
-                UsePartPhysical = store.PlacementPolicy?.UsePartPhysical,
-                UseLocationKind = store.PlacementPolicy?.UseLocationKind,
-                UseEnvironmentalClass = store.PlacementPolicy?.UseEnvironmentalClass,
+                // Placement – فقط مدل جدید
+                PlacementCriteria = store.PlacementPolicy?.Criteria?
+                    .OrderBy(c => c.Priority)
+                    .Select(c => new PlacementCriterionDto
+                    {
+                        Type = c.Type,
+                        Enforcement = c.Enforcement,
+                        Priority = c.Priority
+                    })
+                    .ToList()
+                    ?? new List<PlacementCriterionDto>(),
 
                 StockTypes = new List<StockTypeViewModel>(),
                 Organizations = new List<OrganizationSimpleDto>()
             };
         }
+
         public List<StoreViewModel> Search(StoreSearchModel searchModel)
         {
             searchModel ??= new StoreSearchModel();
@@ -304,7 +316,7 @@ namespace PartManagement.Application.Stock
         public OperationResult UpdateReceivingPolicy(UpdateStoreReceivingPolicyCommand command)
         {
             var result = new OperationResult();
-            var store = _storeRepository.Get(command.StoreId);
+            var store = _storeRepository.GetWithDetails(command.StoreId);
 
             if (!_authHelper.CurrentAccountIsAdmin()
                 && store.OrganizationId != _authHelper.CurrentAccountOrganizationId())
@@ -312,15 +324,24 @@ namespace PartManagement.Application.Stock
 
             if (store == null) return result.Failed("انبار یافت نشد.");
 
+            if (command.InspectionMode == InspectionMode.Mandatory
+                       && !command.DefaultReceivingHoldZoneId.HasValue)
+                return result.Failed("برای بازرسی اجباری، Zone نگهداری موقت الزامی است.");
+
             if (command.DefaultReceivingHoldZoneId.HasValue)
             {
                 var zone = _storeZoneRepository.Get(command.DefaultReceivingHoldZoneId.Value);
-                if (zone == null || zone.StoreId != command.StoreId || !zone.IsReceivingHold)
-                    return result.Failed("Zone نگهداری موقت نامعتبر است.");
+                if (zone == null || zone.StoreId != command.StoreId)
+                    return result.Failed("Zone نگهداری موقت نامعتبر است."); 
+                
+                if (!zone.IsReceivingHold)
+                    return result.Failed("Zone باید از نوع ReceivingHold یا Quarantine باشد.");
             }
 
+            store.EnsureDefaultPolicies();
+
             store.SetReceivingPolicy(
-                command.InspectionMode,
+                        command.InspectionMode,
                 command.InspectionDeadlineHours,
                 command.AllowOneStepReceiveAndInspect,
                 command.DefaultReceivingHoldZoneId);
@@ -332,25 +353,23 @@ namespace PartManagement.Application.Stock
         public OperationResult UpdatePlacementPolicy(UpdateStorePlacementPolicyCommand command)
         {
             var result = new OperationResult();
-            var store = _storeRepository.Get(command.StoreId);
+            var store = _storeRepository.GetWithDetails(command.StoreId);
+
+            if (store == null)
+                return result.Failed("انبار یافت نشد.");
 
             if (!_authHelper.CurrentAccountIsAdmin()
                 && store.OrganizationId != _authHelper.CurrentAccountOrganizationId())
                 return result.Failed("دسترسی مجاز نیست.");
 
-            if (store == null) return result.Failed("انبار یافت نشد.");
+            store.EnsureDefaultPolicies();
 
-            store.SetPlacementPolicy(
-                command.Mode,
-                command.UseAtaChapter,
-                command.UseKeywordGroup,
-                command.UseStockType,
-                command.UseAircraftModel,
-                command.UsePartPhysical,
-                command.UseLocationKind,
-                command.UseEnvironmentalClass);
+            var items = (command.Criteria ?? new List<PlacementCriterionDto>())
+                .Select(c => (c.Type, c.Enforcement, c.Priority));
 
+            store.SetPlacementPolicy(items);
             _storeRepository.SaveChanges();
+
             return result.Succeeded("سیاست چیدمان ذخیره شد.");
         }
 
@@ -358,11 +377,7 @@ namespace PartManagement.Application.Stock
         {
             var orgId = _authHelper.SetOrganizationId(organizationId);
 
-            var stores = _storeRepository.Search(
-                name: null,
-                code: null,
-                organizationId: orgId,
-                isActive: true);
+            var stores = _storeRepository.Search(name: null, code: null, organizationId: orgId, isActive: true);
 
             return stores.Select(store => new StoreViewModel
             {
@@ -381,11 +396,7 @@ namespace PartManagement.Application.Stock
         {
             var orgId = _authHelper.SetOrganizationId(organizationId);
 
-            var stores = _storeRepository.Search(
-                name: null,
-                code: null,
-                organizationId: orgId,
-                isActive: true);
+            var stores = _storeRepository.Search(name: null, code: null, organizationId: orgId, isActive: true);
 
             return stores
                 .Where(x => !excludeStoreId.HasValue || x.Id != excludeStoreId.Value)

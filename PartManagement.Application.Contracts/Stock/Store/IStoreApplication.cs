@@ -1,4 +1,5 @@
 ﻿using _0_Framework.Application;
+using PartManagement.Application.Contracts.Part.Queries;
 using PartManagement.Application.Contracts.Stock.Commands;
 using PartManagement.Application.Contracts.Stock.DTOs;
 
@@ -25,6 +26,5 @@ namespace PartManagement.Application.Contracts.Stock.Store
 
         OperationResult UpdateReceivingPolicy(UpdateStoreReceivingPolicyCommand command);
         OperationResult UpdatePlacementPolicy(UpdateStorePlacementPolicyCommand command);
-
     }
 }

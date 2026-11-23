@@ -1,106 +1,67 @@
-﻿using PartManagement.Domain.StockAgg.StoreAgg.Enum;
+﻿using PartManagement.Domain.Stock.StoreAgg;
+using PartManagement.Domain.StockAgg.StoreAgg.Enum;
 
 namespace PartManagement.Domain.StockAgg.StoreAgg
 {
-    /// <summary>
-    /// سیاست چیدمان انبار.
-    /// پیش‌فرض: Mode = Off و همه معیارها غیرفعال.
-    /// </summary>
     public class StorePlacementPolicy
     {
         public long StoreId { get; private set; }
 
-        public PlacementPolicyMode Mode { get; private set; }
-
-        /// <summary>چیدمان بر اساس ATA Chapter (BasicData.AtaChapterId)</summary>
-        public bool UseAtaChapter { get; private set; }
-
-        /// <summary>بر اساس Keyword قطعه (Pump, Switch, ...)</summary>
-        public bool UseKeywordGroup { get; private set; }
-
-        /// <summary>بر اساس StockType</summary>
-        public bool UseStockType { get; private set; }
-
-        /// <summary>بر اساس مدل/تایپ هواپیما</summary>
-        public bool UseAircraftModel { get; private set; }
-
-        /// <summary>بر اساس ابعاد/وزن/حجم قطعه</summary>
-        public bool UsePartPhysical { get; private set; }
-
-        /// <summary>بر اساس نوع لوکیشن (قفسه، رک، سردخانه، ...)</summary>
-        public bool UseLocationKind { get; private set; }
-
-        /// <summary>بر اساس کلاس محیطی (Ambient, ESD, Flammable, ...)</summary>
-        public bool UseEnvironmentalClass { get; private set; }
+        private readonly List<PlacementCriterion> _criteria = new();
+        public IReadOnlyCollection<PlacementCriterion> Criteria => _criteria.AsReadOnly();
 
         protected StorePlacementPolicy() { }
 
-        /// <summary>ایجاد امن؛ چیدمان خاموش</summary>
         public StorePlacementPolicy(long storeId)
         {
             StoreId = storeId;
-            Mode = PlacementPolicyMode.Off;
-            UseAtaChapter = false;
-            UseKeywordGroup = false;
-            UseStockType = false;
-            UseAircraftModel = false;
-            UsePartPhysical = false;
-            UseLocationKind = false;
-            UseEnvironmentalClass = false;
+            SeedDefaults();
         }
 
-        public StorePlacementPolicy(
-            long storeId,
-            PlacementPolicyMode mode,
-            bool useAta = false,
-            bool useKeyword = false,
-            bool useStockType = false,
-            bool useAircraftModel = false,
-            bool usePartPhysical = false,
-            bool useLocationKind = false,
-            bool useEnvironmentalClass = false)
+        private void SeedDefaults()
         {
-            StoreId = storeId;
-            Mode = mode;
-            UseAtaChapter = useAta;
-            UseKeywordGroup = useKeyword;
-            UseStockType = useStockType;
-            UseAircraftModel = useAircraftModel;
-            UsePartPhysical = usePartPhysical;
-            UseLocationKind = useLocationKind;
-            UseEnvironmentalClass = useEnvironmentalClass;
+            // اولویت پیش‌فرض: Hardها اول، Softها بعد
+            _criteria.Add(new PlacementCriterion(CriterionType.HazardClass, CriterionEnforcement.Off, 1));
+            _criteria.Add(new PlacementCriterion(CriterionType.EsdSensitive, CriterionEnforcement.Off, 2));
+            _criteria.Add(new PlacementCriterion(CriterionType.ShelfLife, CriterionEnforcement.Off, 3));
+            _criteria.Add(new PlacementCriterion(CriterionType.EnvironmentalClass, CriterionEnforcement.Off, 4));
+            _criteria.Add(new PlacementCriterion(CriterionType.StockType, CriterionEnforcement.Off, 5));
+            _criteria.Add(new PlacementCriterion(CriterionType.LocationKind, CriterionEnforcement.Off, 6));
+            _criteria.Add(new PlacementCriterion(CriterionType.PartPhysical, CriterionEnforcement.Off, 7));
+            _criteria.Add(new PlacementCriterion(CriterionType.AircraftModel, CriterionEnforcement.Off, 8));
+            _criteria.Add(new PlacementCriterion(CriterionType.AtaChapter, CriterionEnforcement.Off, 9));
+            _criteria.Add(new PlacementCriterion(CriterionType.KeywordGroup, CriterionEnforcement.Off, 10));
         }
 
-        public void Update(
-            PlacementPolicyMode mode,
-            bool useAta = false,
-            bool useKeyword = false,
-            bool useStockType = false,
-            bool useAircraftModel = false,
-            bool usePartPhysical = false,
-            bool useLocationKind = false,
-            bool useEnvironmentalClass = false)
+        public void SetCriteria(IEnumerable<(CriterionType Type, CriterionEnforcement Enforcement, int Priority)> items)
         {
-            Mode = mode;
-            UseAtaChapter = useAta;
-            UseKeywordGroup = useKeyword;
-            UseStockType = useStockType;
-            UseAircraftModel = useAircraftModel;
-            UsePartPhysical = usePartPhysical;
-            UseLocationKind = useLocationKind;
-            UseEnvironmentalClass = useEnvironmentalClass;
+            foreach (var item in items)
+            {
+                var existing = _criteria.FirstOrDefault(c => c.Type == item.Type);
+                if (existing != null)
+                    existing.Update(item.Enforcement, item.Priority);
+                else
+                    _criteria.Add(new PlacementCriterion(item.Type, item.Enforcement, item.Priority));
+            }
         }
 
-        public bool HasAnyCriterion =>
-            UseAtaChapter
-            || UseKeywordGroup
-            || UseStockType
-            || UseAircraftModel
-            || UsePartPhysical
-            || UseLocationKind
-            || UseEnvironmentalClass;
+        public IReadOnlyList<PlacementCriterion> GetActiveOrdered()
+            => _criteria
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.Priority)
+                .ThenBy(c => c.Type)
+                .ToList();
 
-        public bool IsEnforced =>
-            Mode != PlacementPolicyMode.Off && HasAnyCriterion;
+        public IReadOnlyList<PlacementCriterion> GetMandatoryOrdered()
+            => _criteria
+                .Where(c => c.IsMandatory)
+                .OrderBy(c => c.Priority)
+                .ToList();
+
+        public bool HasAnyActive => _criteria.Any(c => c.IsActive);
+        public bool HasMandatory => _criteria.Any(c => c.IsMandatory);
+
+        public PlacementCriterion Get(CriterionType type)
+            => _criteria.FirstOrDefault(c => c.Type == type);
     }
 }

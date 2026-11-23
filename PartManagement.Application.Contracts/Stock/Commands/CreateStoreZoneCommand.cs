@@ -18,6 +18,11 @@ namespace PartManagement.Application.Contracts.Stock.Commands
         public decimal? MaxVolumeM3 { get; set; }
         public string StoreName { get; set; }
 
+        public bool AllowsHazardous { get; set; }
+        public bool SupportsEsd { get; set; }
+        public bool SupportsShelfLife { get; set; }
+        public long? DefaultStockTypeId { get; set; }
+
         // فقط برای UI:
         public SelectList Stores { get; set; }
         public SelectList ZoneTypes { get; set; }

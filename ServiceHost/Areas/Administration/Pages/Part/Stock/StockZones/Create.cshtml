@@ -104,6 +104,28 @@
                 </div>
             </div>
         </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="checkbox checkbox-primary">
+                    <input asp-for="AllowsHazardous" type="checkbox" id="AllowsHazardous" />
+                    <label for="AllowsHazardous">Allows Hazardous</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="checkbox checkbox-primary">
+                    <input asp-for="SupportsEsd" type="checkbox" id="SupportsEsd" />
+                    <label for="SupportsEsd">Supports ESD</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="checkbox checkbox-primary">
+                    <input asp-for="SupportsShelfLife" type="checkbox" id="SupportsShelfLife" />
+                    <label for="SupportsShelfLife">Supports Shelf Life / FEFO</label>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="modal-footer">

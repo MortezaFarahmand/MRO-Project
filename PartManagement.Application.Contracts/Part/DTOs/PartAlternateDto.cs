@@ -1,9 +1,4 @@
 ﻿using PartManagement.Domain.PartAgg.Enum;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PartManagement.Application.Contracts.Part.DTOs
 {

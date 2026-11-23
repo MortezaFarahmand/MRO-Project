@@ -25,6 +25,12 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
         public LocationKind? LocationKind { get; private set; }
         public EnvironmentalClass? EnvironmentalClass { get; private set; }
 
+        // اختیاری – null یعنی «محدودیتی اعلام نشده / همه مجاز»
+        public bool AllowsHazardous { get; private set; }      
+        public bool SupportsEsd { get; private set; }             // Zone ضد ESD
+        public bool SupportsShelfLife { get; private set; }       // مناسب FEFO / تاریخ‌دار
+        public long? DefaultStockTypeId { get; private set; }     // در صورت نیاز لینک به StockType
+
         public decimal? MaxWeightKg { get; private set; }
         public decimal? MaxVolumeM3 { get; private set; }
 
@@ -37,30 +43,39 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
             string code,
             string name,
             ZoneType zoneType,
-            int? ataChapterId = null,
-            string keywordGroup = null,
-            long? aircraftModelId = null,
-            LocationKind? locationKind = null,
-            EnvironmentalClass? environmentalClass = null,
-            decimal? maxWeightKg = null,
-            decimal? maxVolumeM3 = null)
+            int? ataChapterId,
+            string keywordGroup,
+            long? aircraftModelId,
+            LocationKind? locationKind,
+            EnvironmentalClass? environmentalClass,
+            decimal? maxWeightKg,
+            decimal? maxVolumeM3,
+            bool allowsHazardous = false,
+            bool supportsEsd = false,
+            bool supportsShelfLife = false,
+            long? defaultStockTypeId = null)
         {
             StoreId = storeId;
-            Code = NormalizeRequired(code, nameof(code));
-            Name = NormalizeRequired(name, nameof(name));
+            Code = code;
+            Name = name;
             ZoneType = zoneType;
             AtaChapterId = ataChapterId;
-            KeywordGroup = NormalizeOptional(keywordGroup);
+            KeywordGroup = keywordGroup;
             AircraftModelId = aircraftModelId;
             LocationKind = locationKind;
             EnvironmentalClass = environmentalClass;
             MaxWeightKg = maxWeightKg;
             MaxVolumeM3 = maxVolumeM3;
+            AllowsHazardous = allowsHazardous;
+            SupportsEsd = supportsEsd;
+            SupportsShelfLife = supportsShelfLife;
+            DefaultStockTypeId = defaultStockTypeId;
             IsActive = true;
         }
 
         public void Edit(
             string name,
+            string code,
             ZoneType zoneType,
             int? ataChapterId,
             string keywordGroup,
@@ -68,17 +83,26 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
             LocationKind? locationKind,
             EnvironmentalClass? environmentalClass,
             decimal? maxWeightKg,
-            decimal? maxVolumeM3)
+            decimal? maxVolumeM3,
+            bool allowsHazardous,
+            bool supportsEsd,
+            bool supportsShelfLife,
+            long? defaultStockTypeId)
         {
-            Name = NormalizeRequired(name, nameof(name));
+            Name = name;
+            Code = code;
             ZoneType = zoneType;
             AtaChapterId = ataChapterId;
-            KeywordGroup = NormalizeOptional(keywordGroup);
+            KeywordGroup = keywordGroup;
             AircraftModelId = aircraftModelId;
             LocationKind = locationKind;
             EnvironmentalClass = environmentalClass;
             MaxWeightKg = maxWeightKg;
             MaxVolumeM3 = maxVolumeM3;
+            AllowsHazardous = allowsHazardous;
+            SupportsEsd = supportsEsd;
+            SupportsShelfLife = supportsShelfLife;
+            DefaultStockTypeId = defaultStockTypeId;
         }
 
         public void Activate() => IsActive = true;

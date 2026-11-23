@@ -9,14 +9,18 @@ namespace PartManagement.Application.Contracts.Part
         // Commands
         OperationResult Create(CreatePartCommand command);
         OperationResult Edit(EditPartCommand command);
+        OperationResult CloneGlobalForOrganization(long globalPartId);
         OperationResult MakeGlobal(MakePartGlobalCommand command);
         OperationResult AddManufacturer(AddPartManufacturerCommand command);
         OperationResult AddChild(AddPartChildCommand command);
         OperationResult AddOrganization(AddPartOrganizationCommand command);
-
+        OperationResult SetApplicabilities(SetPartApplicabilitiesCommand command);
         // Queries
         PartDto GetById(long id);
         PartDto GetByPartNumber(string partNumber);
         List<PartDto> Search(SearchPartsQuery query);
+        List<PartApplicabilityItemDto> GetApplicabilities(long partId);
+        OperationResult Deactivate(DeactivatePartCommand deactivatePartCommand);
+        OperationResult Activate(ActivatePartCommand activatePartCommand);
     }
 }

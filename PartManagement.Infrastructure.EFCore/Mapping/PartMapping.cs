@@ -21,8 +21,23 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
             builder.Property(x => x.ControlType).IsRequired();
             builder.Property(x => x.IsGlobal).IsRequired();
 
+            builder.Property(x => x.VolumeM3);
+            builder.Property(x => x.IsHazardous).HasDefaultValue(false);
+            builder.Property(x => x.IsEsdSensitive).HasDefaultValue(false);
+            builder.Property(x => x.HasShelfLife).HasDefaultValue(false);
+
+            builder.Property(x => x.IsActive).HasDefaultValue(true);
+
             // Indexes
-            builder.HasIndex(x => x.PartNumber).IsUnique();
+            // قطعات سازمانی
+            builder.HasIndex(x => new { x.PartNumber, x.OwnerOrganizationId })
+                .IsUnique()
+                .HasFilter("[IsGlobal] = 0 AND [OwnerOrganizationId] IS NOT NULL");
+
+            // قطعات گلوبال
+            builder.HasIndex(x => x.PartNumber)
+                .IsUnique()
+                .HasFilter("[IsGlobal] = 1");
 
             // Relations
             builder.HasMany(x => x.Manufacturers)
@@ -49,6 +64,11 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
                 .WithOne(x => x.ChildPart)
                 .HasForeignKey(x => x.ChildPartId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(x => x.Applicabilities)
+               .WithOne(x => x.Part)
+               .HasForeignKey(x => x.PartId)
+               .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

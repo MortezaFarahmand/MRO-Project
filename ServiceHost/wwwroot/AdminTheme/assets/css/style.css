@@ -667,10 +667,10 @@ a:focus {
 }
    /*2.6.1 TextInputFa*/
 .element-dir-Fa {
-    font-family: 'IranianSans', sans-serif;
+    font-family: 'IranianSans', Tahoma, sans-serif;
     direction: rtl;
-    unicode-bidi: bidi-override;
     text-align: right;
+    /* unicode-bidi: bidi-override;  ← این خط را حذف کن */
 }
 
 /* 2.7 Labels */
@@ -3788,4 +3788,299 @@ body > .ts-dropdown {
     z-index: 10060 !important;
     position: absolute !important;
     box-sizing: border-box;
+}
+
+/* ===== Store Policies Modal ===== */
+.policy-modal-body {
+    padding: 0 0 12px 0;
+}
+
+.policy-tabs {
+    margin: 0;
+    padding: 0 16px;
+    border-bottom: 1px solid #eee;
+}
+
+    .policy-tabs > li > a {
+        font-size: 13px;
+        color: #797979;
+        padding: 12px 16px;
+        border: none !important;
+        background: transparent !important;
+    }
+
+    .policy-tabs > li.active > a,
+    .policy-tabs > li.active > a:hover,
+    .policy-tabs > li.active > a:focus {
+        color: #1e88e5 !important;
+        border-bottom: 2px solid #1e88e5 !important;
+        font-weight: 600;
+        background: transparent !important;
+    }
+
+    .policy-tabs > li > a:hover {
+        color: #1e88e5;
+    }
+
+.policy-tab-content {
+    padding: 18px 20px 8px;
+}
+
+.policy-checkbox-group {
+    padding-top: 28px;
+}
+
+.policy-criteria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 2px;
+}
+
+    .policy-criteria .checkbox {
+        margin: 4px 0;
+        min-width: 160px;
+    }
+
+.policy-actions {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f0;
+    text-align: left;
+}
+
+    .policy-actions .btn {
+        min-width: 140px;
+    }
+
+
+
+
+
+/* ===== فونت فارسی برای کنترل‌های فرم ===== */
+
+/* لیبل‌ها و متن‌های فارسی */
+.element-dir-Fa,
+.element-dir-Fa label,
+label.element-dir-Fa,
+.help-block.element-dir-Fa,
+.modal-title.element-dir-Fa,
+.policy-tabs .element-dir-Fa {
+    font-family: 'IranianSans', Tahoma, sans-serif !important;
+    direction: rtl;
+    text-align: right;
+}
+
+    /* select / input وقتی داخل بلوک فارسی هستند */
+    .element-dir-Fa .form-control,
+    .form-group.element-dir-Fa .form-control {
+        font-family: 'IranianSans', Tahoma, sans-serif !important;
+        direction: rtl;
+        text-align: right;
+    }
+
+/* optionهای فارسی داخل select */
+select.form-control option {
+    font-family: 'IranianSans', Tahoma, sans-serif;
+}
+
+/* چک‌باکس‌های دارای متن فارسی */
+.checkbox label.element-dir-Fa,
+.policy-criteria .checkbox label {
+    font-family: 'IranianSans', Tahoma, sans-serif;
+}
+
+/* دکمه و متن‌های فارسی در مودال Policy */
+.policy-tab-content .form-group > label,
+.policy-tab-content .help-block,
+.policy-actions .btn {
+    font-family: 'IranianSans', Tahoma, sans-serif;
+}
+
+/* Tom Select – قبلاً برای ts-rtl تنظیم شده؛ برای اطمینان */
+.ts-wrapper.ts-rtl .ts-control,
+.ts-wrapper.ts-rtl .ts-control input,
+.ts-wrapper.ts-rtl .ts-control .item,
+.ts-dropdown .option.ts-rtl {
+    font-family: 'IranianSans', Tahoma, sans-serif !important;
+}
+
+
+
+
+/*//////////////////*/
+.part-form .nav-tabs > li > a {
+    font-family: IranianSans, Tahoma, sans-serif;
+}
+
+.part-form .help-block {
+    font-size: 12px;
+}
+
+.part-form .checkbox {
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+
+/* ===== Part Applicability Modal ===== */
+.appl-modal .modal-header {
+    border-bottom: 2px solid #e8eef5;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+}
+
+.appl-modal .modal-title {
+    font-family: IranianSans, Tahoma, sans-serif;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.appl-modal .appl-part-number {
+    display: block;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #1a73e8;
+    margin-top: 4px;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.appl-modal .appl-part-desc {
+    display: block;
+    font-size: 12px;
+    color: #7f8c8d;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+.appl-modal .modal-body {
+    padding: 18px 20px 12px;
+}
+
+.appl-modal .appl-hint {
+    direction: rtl;
+    text-align: right;
+    font-family: IranianSans, Tahoma, sans-serif;
+    font-size: 12.5px;
+    color: #5d6d7e;
+    background: #f0f7ff;
+    border-right: 3px solid #1a73e8;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+}
+
+.appl-modal #appl-table {
+    margin-bottom: 14px;
+}
+
+    .appl-modal #appl-table thead th {
+        background: #f4f6f9;
+        font-family: IranianSans, Tahoma, sans-serif;
+        font-size: 12px;
+        color: #5d6d7e;
+        border-bottom-width: 2px;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .appl-modal #appl-table tbody td {
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+        .appl-modal #appl-table tbody td:first-child {
+            font-weight: 600;
+            color: #34495e;
+        }
+
+.appl-modal .appl-level-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.appl-modal .appl-level-type {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.appl-modal .appl-level-model {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.appl-modal .appl-level-register {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.appl-modal .appl-add-row {
+    background: #fafbfc;
+    border: 1px dashed #cfd8dc;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 8px;
+}
+
+.appl-modal .modal-footer {
+    border-top: 1px solid #e8eef5;
+    padding: 12px 20px;
+    background: #fafbfc;
+}
+
+.appl-modal .btn-appl-add {
+    background: #fff;
+    border: 1px solid #1a73e8;
+    color: #1a73e8;
+    font-family: IranianSans, Tahoma, sans-serif;
+    font-weight: 600;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+    .appl-modal .btn-appl-add:hover {
+        background: #1a73e8;
+        color: #fff;
+    }
+
+.appl-modal .btn-appl-save {
+    background: #1a73e8;
+    border-color: #1a73e8;
+    color: #fff;
+    font-family: IranianSans, Tahoma, sans-serif;
+    font-weight: 600;
+    min-width: 100px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
+}
+
+    .appl-modal .btn-appl-save:hover {
+        background: #1557b0;
+        border-color: #1557b0;
+        color: #fff;
+    }
+
+.appl-modal .btn-appl-close {
+    font-family: IranianSans, Tahoma, sans-serif;
+    border-radius: 4px;
+    min-width: 80px;
+}
+
+.appl-modal .btn-appl-remove {
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    line-height: 26px;
+    text-align: center;
 }

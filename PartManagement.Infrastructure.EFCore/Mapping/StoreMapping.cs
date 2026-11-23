@@ -22,7 +22,8 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
                 .HasForeignKey(x => x.DefaultStockTypeId)
                 .OnDelete(DeleteBehavior.Restrict); // خیلی مهم;
 
-            //Store Policies//
+
+            ////////////////////////Store Policies/////////////////////////
             builder.OwnsOne(x => x.ReceivingPolicy, rp =>
             {
                 rp.Property(p => p.InspectionMode).HasColumnName("Receiving_InspectionMode");
@@ -35,16 +36,35 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
 
             builder.OwnsOne(x => x.PlacementPolicy, pp =>
             {
-                pp.Property(p => p.Mode).HasColumnName("Placement_Mode");
-                pp.Property(p => p.UseAtaChapter).HasColumnName("Placement_UseAta");
-                pp.Property(p => p.UseKeywordGroup).HasColumnName("Placement_UseKeyword");
-                pp.Property(p => p.UseStockType).HasColumnName("Placement_UseStockType");
-                pp.Property(p => p.UseAircraftModel).HasColumnName("Placement_UseAircraftModel");
-                pp.Property(p => p.UsePartPhysical).HasColumnName("Placement_UsePartPhysical");
-                pp.Property(p => p.UseLocationKind).HasColumnName("Placement_UseLocationKind");
-                pp.Property(p => p.UseEnvironmentalClass).HasColumnName("Placement_UseEnvClass");
-                // مهم: StoreId را map نکنید
-                pp.Ignore(p => p.StoreId);
+                pp.WithOwner().HasForeignKey("StoreId");
+
+                pp.OwnsMany(p => p.Criteria, c =>
+                {
+                    c.ToTable("StorePlacementCriteria");
+                    c.WithOwner().HasForeignKey("StoreId");
+
+                    c.Property<int>("Id").ValueGeneratedOnAdd();
+                    c.HasKey("Id");
+
+                    // پراپرتی CLR = Type  →  ستون = CriterionType
+                    c.Property(x => x.Type)
+                        .HasColumnName("CriterionType")
+                        .IsRequired();
+
+                    c.Property(x => x.Enforcement)
+                        .HasColumnName("Enforcement")
+                        .IsRequired();
+
+                    c.Property(x => x.Priority)
+                        .HasColumnName("Priority")
+                        .IsRequired();
+
+                    c.HasIndex("StoreId", "Type").IsUnique();
+                });
+
+                pp.Navigation(p => p.Criteria)
+                    .HasField("_criteria")
+                    .UsePropertyAccessMode(PropertyAccessMode.Field);
             });
         }
     }

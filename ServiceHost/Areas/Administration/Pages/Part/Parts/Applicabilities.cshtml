@@ -1,0 +1,203 @@
+﻿@model PartManagement.Application.Contracts.Part.Commands.PartApplicabilitiesViewModel
+@using PartManagement.Domain.PartAgg.Enum
+@using System.Linq
+
+<form asp-page="./Index" asp-page-handler="SetApplicabilities"
+      method="post" data-ajax="true" data-action="Refresh"
+      class="appl-modal">
+
+    <input type="hidden" name="PartId" value="@Model.PartId" />
+
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+        <h4 class="modal-title">
+            Applicability
+            <span class="appl-part-number">@Model.PartNumber</span>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <span class="appl-part-desc">@Model.Description</span>
+            }
+        </h4>
+    </div>
+
+    <div class="modal-body">
+        <div class="appl-hint element-dir-Fa">
+            تعیین کنید این قطعه برای کدام Type / Model / Register قابل استفاده است.
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered" id="appl-table">
+                <thead>
+                    <tr>
+                        <th style="width: 28%;">Level</th>
+                        <th>مرجع</th>
+                        <th style="width: 70px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < (Model.Items?.Count ?? 0); i++)
+                    {
+                        var item = Model.Items[i];
+                        var levelClass = item.Level switch
+                        {
+                            PartApplicabilityLevel.AircraftType => "appl-level-type",
+                            PartApplicabilityLevel.AircraftModel => "appl-level-model",
+                            _ => "appl-level-register"
+                        };
+                        var levelLabel = item.Level switch
+                        {
+                            PartApplicabilityLevel.AircraftType => "Aircraft Type",
+                            PartApplicabilityLevel.AircraftModel => "Aircraft Model",
+                            _ => "Aircraft Register"
+                        };
+
+                        string refText = item.Level switch
+                        {
+                            PartApplicabilityLevel.AircraftType =>
+                                Model.AircraftTypes?.FirstOrDefault(x => x.Value == item.AircraftTypeId?.ToString())?.Text
+                                ?? item.AircraftTypeId?.ToString() ?? "-",
+                            PartApplicabilityLevel.AircraftModel =>
+                                Model.AircraftModels?.FirstOrDefault(x => x.Value == item.AircraftModelId?.ToString())?.Text
+                                ?? item.AircraftModelId?.ToString() ?? "-",
+                            _ =>
+                                Model.AircraftRegisters?.FirstOrDefault(x => x.Value == item.AircraftRegisterId?.ToString())?.Text
+                                ?? item.AircraftRegisterId?.ToString() ?? "-"
+                        };
+
+                        <tr data-i="@i">
+                            <td>
+                                <span class="appl-level-badge @levelClass">@levelLabel</span>
+                            </td>
+                            <td>@refText</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-xs btn-appl-remove appl-remove">×</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div id="appl-hidden-fields">
+            @for (var i = 0; i < (Model.Items?.Count ?? 0); i++)
+            {
+                var item = Model.Items[i];
+                <input type="hidden" name="Items[@i].Level" value="@((int)item.Level)" />
+                @if (item.AircraftTypeId.HasValue)
+                {
+                    <input type="hidden" name="Items[@i].AircraftTypeId" value="@item.AircraftTypeId" />
+                }
+                @if (item.AircraftModelId.HasValue)
+                {
+                    <input type="hidden" name="Items[@i].AircraftModelId" value="@item.AircraftModelId" />
+                }
+                @if (item.AircraftRegisterId.HasValue)
+                {
+                    <input type="hidden" name="Items[@i].AircraftRegisterId" value="@item.AircraftRegisterId" />
+                }
+            }
+        </div>
+
+        <div class="appl-add-row">
+            <div class="row">
+                <div class="col-md-3">
+                    <select id="appl-level" class="form-control">
+                        <option value="@((int)PartApplicabilityLevel.AircraftType)">Aircraft Type</option>
+                        <option value="@((int)PartApplicabilityLevel.AircraftModel)">Aircraft Model</option>
+                        <option value="@((int)PartApplicabilityLevel.AircraftRegister)">Aircraft Register</option>
+                    </select>
+                </div>
+                <div class="col-md-4" id="wrap-type">
+                    <select id="ref-type" class="form-control" asp-items="Model.AircraftTypes">
+                        <option value="">— Type —</option>
+                    </select>
+                </div>
+                <div class="col-md-4" id="wrap-model" style="display: none;">
+                    <select id="ref-model" class="form-control" asp-items="Model.AircraftModels">
+                        <option value="">— Model —</option>
+                    </select>
+                </div>
+                <div class="col-md-4" id="wrap-register" style="display: none;">
+                    <select id="ref-register" class="form-control" asp-items="Model.AircraftRegisters">
+                        <option value="">— Register —</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-appl-add btn-block" id="appl-add">
+                        <i class="fa fa-plus"></i> افزودن
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default btn-appl-close" data-dismiss="modal">بستن</button>
+        <button type="submit" class="btn btn-appl-save">
+            <i class="fa fa-save"></i> ذخیره
+        </button>
+    </div>
+</form>
+
+<script>
+(function () {
+    var idx = @(Model.Items?.Count ?? 0);
+    var $tbody = $('#appl-table tbody');
+    var $hidden = $('#appl-hidden-fields');
+
+    function levelMeta(level) {
+        if (level === '1' || level === '@((int)PartApplicabilityLevel.AircraftType)')
+            return { field: 'AircraftTypeId', label: 'Aircraft Type', css: 'appl-level-type', $sel: $('#ref-type') };
+        if (level === '2' || level === '@((int)PartApplicabilityLevel.AircraftModel)')
+            return { field: 'AircraftModelId', label: 'Aircraft Model', css: 'appl-level-model', $sel: $('#ref-model') };
+        return { field: 'AircraftRegisterId', label: 'Aircraft Register', css: 'appl-level-register', $sel: $('#ref-register') };
+    }
+
+    $(document).off('change.appl', '#appl-level').on('change.appl', '#appl-level', function () {
+        var v = $(this).val();
+        $('#wrap-type').toggle(v === '1' || v === '@((int)PartApplicabilityLevel.AircraftType)');
+        $('#wrap-model').toggle(v === '2' || v === '@((int)PartApplicabilityLevel.AircraftModel)');
+        $('#wrap-register').toggle(v === '3' || v === '@((int)PartApplicabilityLevel.AircraftRegister)');
+    }).trigger('change');
+
+    $(document).off('click.appl', '#appl-add').on('click.appl', '#appl-add', function () {
+        var level = $('#appl-level').val();
+        var meta = levelMeta(level);
+        var refId = meta.$sel.val();
+        var refText = meta.$sel.find('option:selected').text();
+
+        if (!refId) {
+            alert('یک مورد انتخاب کنید');
+            return;
+        }
+
+        var duplicate = $hidden.find('input').filter(function () {
+            return this.name.indexOf(meta.field) >= 0 && this.value === refId;
+        }).length > 0;
+
+        if (duplicate) {
+            alert('این مورد قبلاً اضافه شده است');
+            return;
+        }
+
+        $tbody.append(
+            '<tr data-i="' + idx + '">' +
+            '<td><span class="appl-level-badge ' + meta.css + '">' + meta.label + '</span></td>' +
+            '<td>' + $('<div/>').text(refText).html() + '</td>' +
+            '<td class="text-center"><button type="button" class="btn btn-danger btn-xs btn-appl-remove appl-remove">×</button></td>' +
+            '</tr>'
+        );
+
+        $hidden.append('<input type="hidden" name="Items[' + idx + '].Level" value="' + level + '" />');
+        $hidden.append('<input type="hidden" name="Items[' + idx + '].' + meta.field + '" value="' + refId + '" />');
+        idx++;
+    });
+
+    $(document).off('click.appl', '.appl-remove').on('click.appl', '.appl-remove', function () {
+        var $tr = $(this).closest('tr');
+        var i = $tr.data('i');
+        $tr.remove();
+        $hidden.find('[name^="Items[' + i + ']"]').remove();
+    });
+})();
+</script>

@@ -1,0 +1,221 @@
+﻿@using PartManagement.Application.Contracts.Stock.DTOs
+@using PartManagement.Domain.StockAgg.StoreAgg.Enum
+@model ServiceHost.Areas.Administration.Pages.Part.Stock.Stores.StorePoliciesViewModel
+@{
+
+}
+
+<div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+    <h4 class="modal-title element-dir-Fa">
+        سیاست‌های انبار
+        <small class="text-muted">@Model.StoreName</small>
+    </h4>
+</div>
+
+<div class="modal-body policy-modal-body">
+    <ul class="nav nav-tabs policy-tabs" role="tablist">
+        <li class="active">
+            <a href="#tab-receiving" data-toggle="tab" class="element-dir-Fa">سیاست دریافت</a>
+        </li>
+        <li>
+            <a href="#tab-placement" data-toggle="tab" class="element-dir-Fa">سیاست چیدمان</a>
+        </li>
+    </ul>
+
+    <div class="tab-content policy-tab-content">
+
+        <!-- Receiving -->
+        <div class="tab-pane active" id="tab-receiving">
+            <form asp-page="./Index" asp-page-handler="ReceivingPolicy"
+                  method="post" data-ajax="true" data-action="Refresh">
+
+                <input type="hidden" name="StoreId" value="@Model.StoreId" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="element-dir-Fa">حالت بازرسی ورود</label>
+                            <select name="InspectionMode" class="form-control">
+                                <option value="@((int)InspectionMode.None)"
+                                        selected="@(Model.Receiving.InspectionMode == InspectionMode.None)">
+                                    None – بدون بازرسی
+                                </option>
+                                <option value="@((int)InspectionMode.Optional)"
+                                        selected="@(Model.Receiving.InspectionMode == InspectionMode.Optional)">
+                                    Optional – اختیاری
+                                </option>
+                                <option value="@((int)InspectionMode.Warning)"
+                                        selected="@(Model.Receiving.InspectionMode == InspectionMode.Warning)">
+                                    Warning – هشدار
+                                </option>
+                                <option value="@((int)InspectionMode.Mandatory)"
+                                        selected="@(Model.Receiving.InspectionMode == InspectionMode.Mandatory)">
+                                    Mandatory – اجباری
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="element-dir-Fa">مهلت بازرسی (ساعت)</label>
+                            <input type="number" name="InspectionDeadlineHours" class="form-control"
+                                   min="0" placeholder="خالی = بدون مهلت"
+                                   value="@Model.Receiving.InspectionDeadlineHours" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="element-dir-Fa">Zone نگهداری موقت (Hold / Quarantine)</label>
+                            <select name="DefaultReceivingHoldZoneId" class="form-control">
+                                <option value="">— انتخاب Zone —</option>
+                                @foreach (var z in Model.HoldZones ?? new())
+                                {
+                                    <option value="@z.Id"
+                                            selected="@(Model.Receiving.DefaultReceivingHoldZoneId == z.Id)">
+                                        @z.Name (@z.ZoneType)
+                                    </option>
+                                }
+                            </select>
+                            <span class="help-block element-dir-Fa">برای حالت Mandatory انتخاب Zone الزامی است.</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group policy-checkbox-group">
+                            <div class="checkbox checkbox-primary">
+                                <input type="checkbox" id="AllowOneStep"
+                                       name="AllowOneStepReceiveAndInspect" value="true"
+                                       @(Model.Receiving.AllowOneStepReceiveAndInspect ? "checked" : "") />
+                                <label for="AllowOneStep" class="element-dir-Fa">
+                                    اجازه دریافت و بازرسی در یک مرحله
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="policy-actions">
+                    <button type="submit" class="btn btn-info waves-effect waves-light">
+                        ذخیره سیاست دریافت
+                    </button>
+                </div>
+            </form>
+        </div>
+
+
+        <!-- Placement -->
+        <div class="tab-pane" id="tab-placement">
+            <form asp-page="./Index" asp-page-handler="PlacementPolicy"
+                  method="post" data-ajax="true" data-action="Refresh">
+
+                <input type="hidden" name="StoreId" value="@Model.StoreId" />
+
+                <div class="alert alert-info element-dir-Fa" style="margin-bottom: 16px;">
+                    <strong>موتور پیشنهاد محل نگهداری (Putaway)</strong>
+                    <p class="help-block" style="margin: 8px 0 0 0;">
+                        این تنظیمات مشخص می‌کند سیستم هنگام پیشنهاد Zone برای قطعه چگونه تصمیم بگیرد.
+                    </p>
+                    <ul class="help-block" style="margin: 8px 0 0 18px; padding: 0;">
+                        <li>
+                            <strong>Mandatory (اجباری):</strong>
+                            Zoneهایی که با مشخصات قطعه ناسازگار باشند حذف می‌شوند
+                            (مثلاً قطعه ESD فقط در Zone با پشتیبانی ESD).
+                        </li>
+                        <li>
+                            <strong>Warning / Suggested:</strong>
+                            به Zoneهای سازگار امتیاز مثبت و در صورت ناسازگاری (وقتی Zone محدودیت دارد)
+                            امتیاز منفی داده می‌شود؛ Zone بدون محدودیت خنثی است.
+                        </li>
+                        <li>
+                            <strong>اولویت (عدد کوچک‌تر = مهم‌تر):</strong>
+                            وزن معیار را در امتیاز نهایی بیشتر می‌کند.
+                        </li>
+                        <li>
+                            در پایان، Zone با بالاترین امتیاز پیشنهاد می‌شود.
+                            اگر همه Zoneها به‌خاطر معیار اجباری حذف شوند، پیشنهادی داده نمی‌شود.
+                        </li>
+                    </ul>
+                </div>
+
+                <p class="help-block element-dir-Fa">
+                    برای هر معیار، سطح اجبار و اولویت را تنظیم کنید.
+                </p>
+
+                @* ... حلقه Criteria مثل قبل ... *@
+
+                @{
+                    var levels = new[]
+                    {
+                                new { Value = 0, Text = "Off – استفاده نشود" },
+                                new { Value = 1, Text = "Suggested – پیشنهادی" },
+                                new { Value = 2, Text = "Warning – هشدار" },
+                                new { Value = 3, Text = "Mandatory – اجباری" }
+                                };
+
+                    string TypeLabel(CriterionType t) => t switch
+                    {
+                        CriterionType.AtaChapter => "ATA Chapter",
+                        CriterionType.KeywordGroup => "Keyword Group",
+                        CriterionType.StockType => "Stock Type",
+                        CriterionType.AircraftModel => "Aircraft Model",
+                        CriterionType.PartPhysical => "Part Physical",
+                        CriterionType.LocationKind => "Location Kind",
+                        CriterionType.EnvironmentalClass => "Environmental Class",
+                        CriterionType.HazardClass => "Hazard Class",
+                        CriterionType.ShelfLife => "Shelf Life / FEFO",
+                        CriterionType.EsdSensitive => "ESD Sensitive",
+                        _ => t.ToString()
+                    };
+
+                    var list = Model.Placement?.Criteria?
+                    .OrderBy(c => c.Priority)
+                    .ToList() ?? new List<PlacementCriterionDto>();
+                }
+
+                @for (var i = 0; i < list.Count; i++)
+                {
+                    var c = list[i];
+                    <div class="row" style="margin-bottom: 10px;">
+                        <input type="hidden" name="Criteria[@i].Type" value="@((int)c.Type)" />
+
+                        <div class="col-md-4">
+                            <div class="form-group element-dir-Fa">
+                                <label>@TypeLabel(c.Type)</label>
+                                <select name="Criteria[@i].Enforcement" class="form-control">
+                                    @foreach (var l in levels)
+                                    {
+                                        <option value="@l.Value"
+                                                selected="@(c.Enforcement == (CriterionEnforcement)l.Value)">
+                                            @l.Text
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="form-group element-dir-Fa">
+                                <label>اولویت</label>
+                                <input type="number" name="Criteria[@i].Priority" class="form-control"
+                                       min="1" max="99" value="@c.Priority" />
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="policy-actions">
+                    <button type="submit" class="btn btn-info waves-effect waves-light">
+                        ذخیره سیاست چیدمان
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-default waves-effect" data-dismiss="modal">بستن</button>
+</div>

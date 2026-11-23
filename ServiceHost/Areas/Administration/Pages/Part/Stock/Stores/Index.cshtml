@@ -12,6 +12,36 @@
         <p class="pull-right">
             <a class="btn btn-success btn-lg" href="#showmodal=@Url.Page("./Index", "Create")">Create New</a>
         </p>
+        <i class="fa fa-info-circle text-info"
+           style="cursor: pointer; margin-right: 8px; font-size: 16px;"
+           data-toggle="popover"
+           data-placement="left"
+           data-trigger="hover"
+           data-html="true"
+           title="Edit Info."
+           data-content="
+                        <div style='direction:rtl; text-align:right; font-family:Tahoma, Arial; font-size:13px; line-height:1.8;'>
+                            <ul style='padding-right:18px; margin:0; list-style-type:disc;'>
+                                <li>موتور پیشنهاد محل نگهداری (Putaway)این موتور بر اساس سیاست چیدمان انبار و ویژگی‌های هر Zone، بهترین محل را برای قطعه پیشنهاد می‌دهد.مرحله ۱ – معیارهای اجباری (Mandatory)
+
+اگر برای انبار معیاری مثل مواد خطرناک، ESD، عمر مفید، ATA و … به‌صورت اجباری تعریف شده باشد، هر Zone که با مشخصات قطعه ناسازگار باشد از فهرست حذف می‌شود.
+
+مثال: قطعه حساس به ESD فقط در Zoneهایی پیشنهاد می‌شود که «پشتیبانی ESD» داشته باشند.مرحله ۲ – امتیازدهی معیارهای پیشنهادی و هشداری
+
+باقی Zoneها بر اساس معیارهای Suggested و Warning امتیاز می‌گیرند:
+تطابق با معیار ← امتیاز مثبت
+عدم تطابق وقتی Zone محدودیت دارد ← امتیاز منفی
+Zone بدون محدودیت برای آن معیار ← خنثی (بدون تغییر امتیاز)
+اولویت عددی معیارها مشخص می‌کند کدام عامل وزن بیشتری در امتیاز داشته باشد (عدد کوچک‌تر = مهم‌تر).نتیجه
+
+Zone با بالاترین امتیاز به‌عنوان محل پیشنهادی اعلام می‌شود. در صورت حذف همه Zoneها به‌خاطر معیار اجباری، سیستم محل پیشنهاد نمی‌دهد و دلیل را مشخص می‌کند.نکته
+
+پیشنهاد موتور جنبه تصمیم‌یار دارد؛ در حالت سیاست اجباری، رعایت معیارهای Mandatory برای ایمنی و انطباق عملیاتی ضروری است.
+                                </li>
+                            </ul>
+                        </div>">
+                    </i>
+
     </div>
 </div>
 
@@ -122,6 +152,11 @@
                                                asp-page="/Part/Stock/StockZones/Index"
                                                asp-route-StoreId="@item.Id">
                                                 Zones
+                                            </a>
+                                            <a class="btn btn-default btn-xs"
+                                               target="_blank"
+                                               href="@Url.Page("./Index", "SuggestPutaway", new { storeId = item.Id, isEsd = true })">
+                                                Test Putaway
                                             </a>
                                             @if (item.IsActive)
                                             {

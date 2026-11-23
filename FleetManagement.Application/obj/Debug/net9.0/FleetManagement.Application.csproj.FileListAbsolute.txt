@@ -8,6 +8,7 @@ D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Applicati
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\BasicDataManagement.Infrastructure.EFCore.dll
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\FleetManagement.Application.Contracts.dll
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\FleetManagement.Domain.dll
+D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\FleetManagement.Infrastructure.EFCore.dll
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\OrganizationManagement.Application.Contracts.dll
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\OrganizationManagement.Domain.dll
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\OrganizationManagement.Infrastructure.EFCore.dll
@@ -21,6 +22,7 @@ D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Applicati
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\BasicDataManagement.Domain.pdb
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\BasicDataManagement.Infrastructure.EFCore.pdb
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\FleetManagement.Domain.pdb
+D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\FleetManagement.Infrastructure.EFCore.pdb
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\OrganizationManagement.Application.Contracts.pdb
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\OrganizationManagement.Domain.pdb
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\OrganizationManagement.Infrastructure.EFCore.pdb
@@ -38,5 +40,3 @@ D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Applicati
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\obj\Debug\net9.0\refint\FleetManagement.Application.dll
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\obj\Debug\net9.0\FleetManagement.Application.pdb
 D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\obj\Debug\net9.0\ref\FleetManagement.Application.dll
-D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\FleetManagement.Infrastructure.EFCore.dll
-D:\ATRIYA ASP.NET PROJECT\MRO_Project\Code\MRO_Project\FleetManagement.Application\bin\Debug\net9.0\FleetManagement.Infrastructure.EFCore.pdb

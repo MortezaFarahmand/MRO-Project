@@ -79,12 +79,13 @@ namespace PartManagement.Domain.Stock.StoreAgg
         {
             StoreStockTypes.Add(storeStockType);
         }
-        public void SetRooms(List<StoreStockType> storeStockTypes)
-        {
-            StoreStockTypes.Clear();
-            foreach (var st in storeStockTypes)
-                StoreStockTypes.Add(st);
-        }
+        //public void SetRooms(List<StoreStockType> storeStockTypes)
+        //{
+        //    StoreStockTypes.Clear();
+        //    foreach (var st in storeStockTypes)
+        //        StoreStockTypes.Add(st);
+        //}
+
         public void SetStockTypes(List<long> stockTypeIds)
         {
             stockTypeIds ??= new List<long>();
@@ -154,30 +155,22 @@ namespace PartManagement.Domain.Stock.StoreAgg
         }
 
         public void SetPlacementPolicy(
-            PlacementPolicyMode mode,
-            bool useAta = false,
-            bool useKeyword = false,
-            bool useStockType = false,
-            bool useAircraftModel = false,
-            bool usePartPhysical = false,
-            bool useLocationKind = false,
-            bool useEnvironmentalClass = false)
+            IEnumerable<(CriterionType Type, CriterionEnforcement Enforcement, int Priority)> criteria)
         {
             if (PlacementPolicy == null)
-                PlacementPolicy = new StorePlacementPolicy(
-                    Id, mode, useAta, useKeyword, useStockType,
-                    useAircraftModel, usePartPhysical, useLocationKind, useEnvironmentalClass);
-            else
-                PlacementPolicy.Update(
-                    mode, useAta, useKeyword, useStockType,
-                    useAircraftModel, usePartPhysical, useLocationKind, useEnvironmentalClass);
+                PlacementPolicy = new StorePlacementPolicy(Id);
+
+            PlacementPolicy.SetCriteria(criteria);
         }
 
         /// <summary>هنگام ایجاد Store فراخوانی شود</summary>
         public void EnsureDefaultPolicies()
         {
-            ReceivingPolicy ??= new StoreReceivingPolicy(Id);
-            PlacementPolicy ??= new StorePlacementPolicy(Id);
+            if (ReceivingPolicy == null)
+                ReceivingPolicy = new StoreReceivingPolicy(Id);
+
+            if (PlacementPolicy == null)
+                PlacementPolicy = new StorePlacementPolicy(Id);
         }
 
     }

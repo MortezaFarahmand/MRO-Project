@@ -92,8 +92,6 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.StockZones
 
         public IActionResult OnGetEdit(long id)
         {
-
-
             var dto = _zoneApplication.GetDetails(id);
             if (dto == null)
                 return NotFound();
@@ -107,6 +105,7 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.StockZones
             {
                 Id = dto.Id,
                 Name = dto.Name,
+                Code = dto.Code,
                 ZoneType = dto.ZoneType,
                 AtaChapterId = dto.AtaChapterId,
                 KeywordGroup = dto.KeywordGroup,
@@ -117,6 +116,11 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.StockZones
                 MaxVolumeM3 = dto.MaxVolumeM3,
                 StoreId = dto.StoreId,
                 StoreName = dto.StoreName,
+
+                AllowsHazardous = dto.AllowsHazardous,
+                SupportsEsd = dto.SupportsEsd,
+                SupportsShelfLife = dto.SupportsShelfLife,
+                DefaultStockTypeId = dto.DefaultStockTypeId,
 
                 Stores = new SelectList(stores, "Id", "Name", dto.StoreId),
                 AircraftModels = new SelectList(aircraftModels, "Id", "Display", dto.AircraftModelId),

@@ -17,12 +17,14 @@ using PartManagement.Application.Contracts.Inventory.ReceivingInspection;
 using PartManagement.Application.Contracts.Inventory.StockMovement;
 using PartManagement.Application.Contracts.Part;
 using PartManagement.Application.Contracts.Stock;
+using PartManagement.Application.Contracts.Stock.Putaway;
 using PartManagement.Application.Contracts.Stock.StockType;
 using PartManagement.Application.Contracts.Stock.Store;
 using PartManagement.Application.Contracts.Stock.StoreZone;
 using PartManagement.Application.Inventory;
 using PartManagement.Application.Part;
 using PartManagement.Application.Stock;
+using PartManagement.Application.Stock.Services;
 using PartManagement.Application.StockApplications;
 using PartManagement.Configuration.Permissions;
 using PartManagement.Domain.Basic_data.EquipmentTypeAgg;
@@ -72,6 +74,8 @@ namespace PartManagement.Configuration
 
             services.AddTransient<IStoreZoneRepository, StoreZoneRepository>();
             services.AddTransient<IStoreZoneApplication, StoreZoneApplication>();
+
+            services.AddTransient<IPutawayService, PutawayService>();
 
             services.AddTransient<IOrganizationQuery, OrganizationQuery>();
 

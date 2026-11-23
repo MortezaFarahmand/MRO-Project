@@ -1,4 +1,4 @@
-﻿using PartManagement.Application.Contracts.Part.DTOs;
+﻿using PartManagement.Domain.StockAgg.StoreAgg.Enum;
 
 namespace PartManagement.Application.Contracts.Part.DTOs
 {
@@ -24,6 +24,24 @@ namespace PartManagement.Application.Contracts.Part.DTOs
 
         public decimal? FloatQuantity { get; set; }
         public decimal? AveragePrice { get; set; }
+
+        public bool IsActive { get; set; }
+
+        public bool IsEngineRelated { get; set; }
+        public bool IsUncontrolled { get; set; }
+
+        // Classification / physical / storage (فاز ۱)
+        public long? AtaChapterId { get; set; }
+        public decimal? WeightKg { get; set; }
+        public decimal? VolumeM3 { get; set; }
+        public decimal? LengthCm { get; set; }
+        public decimal? WidthCm { get; set; }
+        public decimal? HeightCm { get; set; }
+        public EnvironmentalClass? PreferredEnvironment { get; set; }
+
+        public bool IsHazardous { get; set; }
+        public bool IsEsdSensitive { get; set; }
+        public bool HasShelfLife { get; set; }
 
         // در صورت نیاز می‌توانید لیست‌ها را هم اضافه کنید
         // public List<PartManufacturerDto> Manufacturers { get; set; }

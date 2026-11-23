@@ -1,70 +1,254 @@
 ﻿@model PartManagement.Application.Contracts.Part.Commands.CreatePartCommand
 @using PartManagement.Domain.PartAgg.Enum
+@using PartManagement.Domain.StockAgg.StoreAgg.Enum
 
 <div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal">X</button>
-    <h4 class="modal-title">New Part</h4>
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+    <h4 class="modal-title element-dir-Fa">ثبت قطعه جدید</h4>
 </div>
 
 <form asp-page="./Index" asp-page-handler="Create"
       method="post" data-ajax="true" data-action="Refresh">
-    <div class="modal-body">
-        <div class="row">
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label asp-for="PartNumber">Part Number</label>
-                    <input class="form-control" asp-for="PartNumber" />
-                    <span asp-validation-for="PartNumber" class="error"></span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label asp-for="Description">Description</label>
-                    <input class="form-control" asp-for="Description" />
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label asp-for="ControlType">Control Type</label>
-                    <select class="form-control" asp-for="ControlType"
-                            asp-items="Html.GetEnumSelectList<PartControlType>()">
-                        <option value="">-- Select --</option>
-                    </select>
-                </div>
-            </div>
-        </div>
 
-        <div class="row">
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label asp-for="Keyword">Keyword</label>
-                    <input class="form-control" asp-for="Keyword" />
+    <div class="modal-body part-form">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="active">
+                <a href="#tab-basic" data-toggle="tab">اطلاعات پایه</a>
+            </li>
+            <li>
+                <a href="#tab-storage" data-toggle="tab">فنی و انبارش</a>
+            </li>
+            <li>
+                <a href="#tab-refs" data-toggle="tab">ارجاع‌ها</a>
+            </li>
+            <li>
+                <a href="#tab-note" data-toggle="tab">یادداشت</a>
+            </li>
+        </ul>
+
+        <div class="tab-content" style="padding-top: 15px;">
+
+            <!-- ===== پایه ===== -->
+            <div class="tab-pane active" id="tab-basic">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="PartNumber">Part Number <span class="text-danger">*</span></label>
+                            <input asp-for="PartNumber" class="form-control" placeholder="مثلاً NAS1149F0332P" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="Description">Description <span class="text-danger">*</span></label>
+                            <input asp-for="Description" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="Keyword">Keyword</label>
+                            <input asp-for="Keyword" class="form-control" placeholder="جستجو / گروه کلیدواژه" />
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label asp-for="Specification">Specification</label>
-                    <input class="form-control" asp-for="Specification" />
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="ControlType">Control Type</label>
+                            <select asp-for="ControlType" class="form-control" asp-items="Model.ControlTypes">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="Specification">Specification</label>
+                            <input asp-for="Specification" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="checkbox checkbox-primary" style="margin-top: 28px;">
+                            <input asp-for="IsGlobal" type="checkbox" id="IsGlobal" />
+                            <label for="IsGlobal">Global Part (مشترک بین سازمان‌ها)</label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label asp-for="IsGlobal">Is Global</label>
-                    <div>
-                        <input type="checkbox" asp-for="IsGlobal" />
+                <div class="row" id="owner-org-row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="OwnerOrganizationId">سازمان مالک</label>
+                            <select asp-for="OwnerOrganizationId" class="form-control" asp-items="Model.Organizations">
+                                <option value="">— انتخاب سازمان —</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="form-group">
-            <label asp-for="Note">Note</label>
-            <textarea class="form-control" asp-for="Note"></textarea>
+            <!-- ===== فنی و انبارش ===== -->
+            <div class="tab-pane" id="tab-storage">
+                <p class="help-block element-dir-Fa text-muted">
+                    این مقادیر برای بازرسی ورود، Putaway و محدودیت Zone استفاده می‌شوند.
+                </p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="AtaChapterId">ATA Chapter</label>
+                            <select asp-for="AtaChapterId" class="form-control" asp-items="Model.AtaChapters">
+                                <option value="">— Select ATA —</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="PreferredEnvironment">Preferred Environment</label>
+                            <select asp-for="PreferredEnvironment" class="form-control" asp-items="Model.EnvironmentalClasses">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="WeightKg">Weight (Kg)</label>
+                            <input asp-for="WeightKg" type="number" step="0.001" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="VolumeM3">Volume (m³)</label>
+                            <input asp-for="VolumeM3" type="number" step="0.0001" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="LengthCm">L (cm)</label>
+                            <input asp-for="LengthCm" type="number" step="0.1" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="WidthCm">W (cm)</label>
+                            <input asp-for="WidthCm" type="number" step="0.1" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="HeightCm">H (cm)</label>
+                            <input asp-for="HeightCm" type="number" step="0.1" min="0" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 8px;">
+                    <div class="col-md-4">
+                        <div class="checkbox checkbox-danger">
+                            <input asp-for="IsHazardous" type="checkbox" id="IsHazardous" />
+                            <label for="IsHazardous">Hazardous material</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="checkbox checkbox-warning">
+                            <input asp-for="IsEsdSensitive" type="checkbox" id="IsEsdSensitive" />
+                            <label for="IsEsdSensitive">ESD Sensitive</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="checkbox checkbox-info">
+                            <input asp-for="HasShelfLife" type="checkbox" id="HasShelfLife" />
+                            <label for="HasShelfLife">Shelf Life / FEFO</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ارجاع‌ها ===== -->
+            <div class="tab-pane" id="tab-refs">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="PartTypeId">Part Type</label>
+                            <select asp-for="PartTypeId" class="form-control" asp-items="Model.PartTypes">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="EquipmentTypeId">Equipment Type</label>
+                            <select asp-for="EquipmentTypeId" class="form-control" asp-items="Model.EquipmentTypes">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="ClassificationId">Classification</label>
+                            <select asp-for="ClassificationId" class="form-control" asp-items="Model.Classifications">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="PurchaseUnitId">Purchase Unit</label>
+                            <select asp-for="PurchaseUnitId" class="form-control" asp-items="Model.Units">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="StorageUnitId">Storage Unit</label>
+                            <select asp-for="StorageUnitId" class="form-control" asp-items="Model.Units">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="StockPolicyId">Stock Policy</label>
+                            <select asp-for="StockPolicyId" class="form-control" asp-items="Model.StockPolicies">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <p class="help-block element-dir-Fa text-muted">
+                    Applicability (Type / Model / Register) پس از ذخیره قطعه از دکمهٔ جدا در لیست تنظیم می‌شود.
+                </p>
+            </div>
+
+            <!-- ===== یادداشت ===== -->
+            <div class="tab-pane" id="tab-note">
+                <div class="form-group">
+                    <label asp-for="Note">Note</label>
+                    <textarea asp-for="Note" class="form-control" rows="4"></textarea>
+                </div>
+            </div>
         </div>
     </div>
 
     <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-info">Create</button>
+        <button type="button" class="btn btn-default waves-effect" data-dismiss="modal">بستن</button>
+        <button type="submit" class="btn btn-info waves-effect waves-light">
+            <i class="fa fa-save"></i> ذخیره
+        </button>
     </div>
 </form>
+
+<script>
+    (function () {
+        function toggleOwner() {
+            var g = document.getElementById('IsGlobal');
+            var row = document.getElementById('owner-org-row');
+            if (!g || !row) return;
+            row.style.display = g.checked ? 'none' : 'block';
+        }
+        var g = document.getElementById('IsGlobal');
+        if (g) {
+            g.addEventListener('change', toggleOwner);
+            toggleOwner();
+        }
+    })();
+</script>

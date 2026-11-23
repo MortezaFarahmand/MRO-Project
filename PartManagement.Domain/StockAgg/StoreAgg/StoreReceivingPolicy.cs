@@ -10,6 +10,7 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
     {
         public long StoreId { get; private set; }
 
+        /// <summary>فرایند بازرسی در چه مود یا حالتی است: اجباری، اختیاری، هشداری، هیچکدام </summary>
         public InspectionMode InspectionMode { get; private set; }
 
         /// <summary>مهلت بازرسی به ساعت؛ null یعنی بدون مهلت زمانی</summary>

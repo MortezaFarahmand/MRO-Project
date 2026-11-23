@@ -14,6 +14,10 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
             builder.Property(x => x.Code).HasMaxLength(50).IsRequired();
             builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
             builder.Property(x => x.KeywordGroup).HasMaxLength(100);
+            builder.Property(x => x.AllowsHazardous).HasDefaultValue(false);
+            builder.Property(x => x.SupportsEsd).HasDefaultValue(false);
+            builder.Property(x => x.SupportsShelfLife).HasDefaultValue(false);
+            builder.Property(x => x.DefaultStockTypeId);
 
             builder.HasIndex(x => new { x.StoreId, x.Code }).IsUnique();
         }

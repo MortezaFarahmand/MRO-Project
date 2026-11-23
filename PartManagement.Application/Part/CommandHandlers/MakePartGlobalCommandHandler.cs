@@ -23,9 +23,26 @@ namespace PartManagement.Application.Part.CommandHandlers
 
         public OperationResult Handle(MakePartGlobalCommand command)
         {
+            var result = new OperationResult();
+
+            if (!_authHelper.CurrentAccountIsAdmin())
+                return result.Failed("فقط ادمین سیستم می‌تواند قطعه را Global کند.");
+
             var part = _partRepository.Get(command.Id);
             if (part == null)
-                return new OperationResult().Failed("قطعه یافت نشد");
+                return result.Failed("قطعه یافت نشد");
+
+            if (part.IsGlobal)
+                return result.Succeeded("قطعه از قبل Global است.");
+
+            if (_partRepository.ExistsInScope(
+                    part.PartNumber,
+                    isGlobal: true,
+                    ownerOrganizationId: null,
+                    excludeId: part.Id))
+            {
+                return result.Failed("نسخه Global این Part Number از قبل وجود دارد.");
+            }
 
             part.MakeGlobal(_authHelper.CurrentAccountId());
 
@@ -34,7 +51,7 @@ namespace PartManagement.Application.Part.CommandHandlers
             _dispatcher.DispatchEvents(part.DomainEvents);
             part.ClearDomainEvents();
 
-            return new OperationResult().Succeeded("قطعه به حالت سراسری تغییر یافت");
+            return result.Succeeded("قطعه به حالت سراسری تغییر یافت");
         }
     }
 }

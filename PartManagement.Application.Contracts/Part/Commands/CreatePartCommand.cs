@@ -1,4 +1,6 @@
-﻿using PartManagement.Domain.PartAgg.Enum;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using PartManagement.Domain.PartAgg.Enum;
+using PartManagement.Domain.StockAgg.StoreAgg.Enum;
 
 namespace PartManagement.Application.Contracts.Part.Commands
 {
@@ -19,6 +21,30 @@ namespace PartManagement.Application.Contracts.Part.Commands
         public long? StorageUnitId { get; set; }
         public long? StockPolicyId { get; set; }
 
+        public long? AtaChapterId { get; set; }
+        public decimal? WeightKg { get; set; }
+        public decimal? VolumeM3 { get; set; }
+        public decimal? LengthCm { get; set; }
+        public decimal? WidthCm { get; set; }
+        public decimal? HeightCm { get; set; }
+        public EnvironmentalClass? PreferredEnvironment { get; set; }
+        public bool IsHazardous { get; set; }
+        public bool IsEsdSensitive { get; set; }
+        public bool HasShelfLife { get; set; }
+
         public string Note { get; set; }
+
+        
+        // + فیلدهای فاز ۱
+        public SelectList ControlTypes { get; set; }
+        public SelectList Organizations { get; set; }
+        public SelectList AtaChapters { get; set; }
+        public SelectList EnvironmentalClasses { get; set; }
+        public SelectList PartTypes { get; set; }
+        public SelectList EquipmentTypes { get; set; }
+        public SelectList Classifications { get; set; }
+        public SelectList Units { get; set; }
+        public SelectList StockPolicies { get; set; }
+        public bool IsOrganizationLocked { get; set; }
     }
 }

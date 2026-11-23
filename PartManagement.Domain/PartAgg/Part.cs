@@ -8,7 +8,7 @@ namespace PartManagement.Domain.PartAgg
     public class Part : AggregateRoot
     {
         // ========================================
-        // ۱. Properties (فیلدها)
+        // ۱. Properties
         // ========================================
         public string PartNumber { get; private set; }
         public string? Revision { get; private set; }
@@ -34,12 +34,19 @@ namespace PartManagement.Domain.PartAgg
         public decimal? AveragePrice { get; private set; }
         public string? Note { get; private set; }
 
-        public long? AtaChapterId { get; private set; }   // BasicData
+        // Classification / physical / storage (فاز ۱)
+        public long? AtaChapterId { get; private set; }
         public decimal? WeightKg { get; private set; }
+        public decimal? VolumeM3 { get; private set; }
         public decimal? LengthCm { get; private set; }
         public decimal? WidthCm { get; private set; }
         public decimal? HeightCm { get; private set; }
         public EnvironmentalClass? PreferredEnvironment { get; private set; }
+        public bool IsActive { get; private set; } = true;
+
+        public bool IsHazardous { get; private set; }
+        public bool IsEsdSensitive { get; private set; }
+        public bool HasShelfLife { get; private set; }
 
         // Collections
         public ICollection<PartManufacturer> Manufacturers { get; private set; } = new List<PartManufacturer>();
@@ -47,21 +54,21 @@ namespace PartManagement.Domain.PartAgg
         public ICollection<PartOrganization> Organizations { get; private set; } = new List<PartOrganization>();
         public ICollection<PartHierarchy> Children { get; private set; } = new List<PartHierarchy>();
         public ICollection<PartHierarchy> Parents { get; private set; } = new List<PartHierarchy>();
-
+        public ICollection<PartApplicability> Applicabilities { get; private set; } = new List<PartApplicability>();
 
         // ========================================
-        // ۲. Constructor خصوصی (برای EF)
+        // ۲. Constructor خصوصی (EF)
         // ========================================
         private Part() { }
 
-
         // ========================================
-        // ۳. Factory Method (ساخت)
+        // ۳. Factory Method
         // ========================================
         public static Part Create(
             string partNumber,
             string description,
             string keyword,
+            string specification,
             PartControlType controlType,
             bool isGlobal,
             long? ownerOrganizationId,
@@ -78,12 +85,16 @@ namespace PartManagement.Domain.PartAgg
             {
                 PartNumber = partNumber.Trim().ToUpper(),
                 Description = description?.Trim(),
-                Keyword = keyword,
+                Keyword = keyword?.Trim(),
+                Specification = specification.Trim(),
                 ControlType = controlType,
                 IsGlobal = isGlobal,
                 OwnerOrganizationId = isGlobal ? null : ownerOrganizationId,
                 CreatedBy = createdBy,
-                Note = note
+                Note = note?.Trim(),
+                IsHazardous = false,
+                IsEsdSensitive = false,
+                HasShelfLife = false
             };
 
             return part;
@@ -94,8 +105,9 @@ namespace PartManagement.Domain.PartAgg
             AddDomainEvent(new PartCreatedEvent(
                 Id, PartNumber, Description, IsGlobal, OwnerOrganizationId));
         }
+
         // ========================================
-        // ۴. متدهای ویرایش اصلی
+        // ۴. ویرایش اصلی
         // ========================================
         public void Edit(
             string description,
@@ -128,10 +140,136 @@ namespace PartManagement.Domain.PartAgg
 
             AddDomainEvent(new PartMadeGlobalEvent(Id, PartNumber));
         }
+
+        public void ChangePartNumber(string newPartNumber, long modifiedBy)
+        {
+            if (string.IsNullOrWhiteSpace(newPartNumber))
+                throw new DomainException("شماره قطعه الزامی است.");
+
+            var normalized = newPartNumber.Trim().ToUpper();
+            if (PartNumber == normalized)
+                return;
+
+            PartNumber = normalized;
+            ModifiedAt = DateTime.UtcNow;
+            ModifiedBy = modifiedBy;
+
+            AddDomainEvent(new PartEditedEvent(Id, PartNumber));
+        }
+
+        public void Activate(long modifiedBy)
+        {
+            if (IsActive) return;
+            IsActive = true;
+            ModifiedAt = DateTime.UtcNow;
+            ModifiedBy = modifiedBy;
+        }
+
+        public void Deactivate(long modifiedBy)
+        {
+            if (!IsActive) return;
+            IsActive = false;
+            ModifiedAt = DateTime.UtcNow;
+            ModifiedBy = modifiedBy;
+        }
+
         // ========================================
-        // ۵. مدیریت Manufacturer
+        // ۴-ب. فاز ۱: Classification / Physical / Storage
         // ========================================
-        public void AddManufacturer(long manufacturerId, bool isPrimary, string note = null)
+        public void SetClassification(long? ataChapterId, string keyword)
+        {
+            AtaChapterId = ataChapterId;
+            if (!string.IsNullOrWhiteSpace(keyword))
+                Keyword = keyword.Trim();
+        }
+
+        public void SetStorageAndPhysical(
+            decimal? weightKg,
+            decimal? volumeM3,
+            decimal? lengthCm,
+            decimal? widthCm,
+            decimal? heightCm,
+            EnvironmentalClass? preferredEnvironment,
+            bool isHazardous,
+            bool isEsdSensitive,
+            bool hasShelfLife)
+        {
+            if (weightKg.HasValue && weightKg < 0)
+                throw new DomainException("وزن نمی‌تواند منفی باشد.");
+            if (volumeM3.HasValue && volumeM3 < 0)
+                throw new DomainException("حجم نمی‌تواند منفی باشد.");
+
+            WeightKg = weightKg;
+            VolumeM3 = volumeM3;
+            LengthCm = lengthCm;
+            WidthCm = widthCm;
+            HeightCm = heightCm;
+            PreferredEnvironment = preferredEnvironment;
+            IsHazardous = isHazardous;
+            IsEsdSensitive = isEsdSensitive;
+            HasShelfLife = hasShelfLife;
+        }
+
+        public void SetControlFlags(bool isEngineRelated, bool isUncontrolled)
+        {
+            IsEngineRelated = isEngineRelated;
+            IsUncontrolled = isUncontrolled;
+        }
+
+        public void SetReferences(
+            long? partTypeId,
+            long? equipmentTypeId,
+            long? classificationId,
+            long? purchaseUnitId,
+            long? storageUnitId,
+            long? stockPolicyId)
+        {
+            PartTypeId = partTypeId;
+            EquipmentTypeId = equipmentTypeId;
+            ClassificationId = classificationId;
+            PurchaseUnitId = purchaseUnitId;
+            StorageUnitId = storageUnitId;
+            StockPolicyId = stockPolicyId;
+        }
+
+        // ========================================
+        // ۴-ج. فاز ۱: Applicability (Type / Model / Register)
+        // ========================================
+        public void AddApplicability(PartApplicability item)
+        {
+            if (item == null)
+                return;
+
+            var exists = Applicabilities.Any(x =>
+                x.Level == item.Level &&
+                x.AircraftTypeId == item.AircraftTypeId &&
+                x.AircraftModelId == item.AircraftModelId &&
+                x.AircraftRegisterId == item.AircraftRegisterId);
+
+            if (exists)
+                throw new DomainException("این Applicability تکراری است.");
+
+            Applicabilities.Add(item);
+        }
+
+        public void RemoveApplicability(long applicabilityId)
+        {
+            var item = Applicabilities.FirstOrDefault(x => x.Id == applicabilityId);
+            if (item == null)
+                throw new DomainException("Applicability یافت نشد.");
+
+            Applicabilities.Remove(item);
+        }
+
+        public void ClearApplicabilities()
+        {
+            Applicabilities.Clear();
+        }
+
+        // ========================================
+        // ۵. سازنده‌ها (Manufacturer)
+        // ========================================
+        public void AddManufacturer(long manufacturerId, bool isPrimary, string note)
         {
             if (Manufacturers.Any(x => x.ManufacturerId == manufacturerId))
                 throw new DomainException("این سازنده قبلاً برای این قطعه ثبت شده است");
@@ -166,8 +304,9 @@ namespace PartManagement.Domain.PartAgg
 
             manufacturer.SetAsPrimary();
         }
+
         // ========================================
-        // ۶. مدیریت Hierarchy (فرزندان)
+        // ۶. Hierarchy
         // ========================================
         public void AddChild(
             long childPartId,
@@ -209,8 +348,9 @@ namespace PartManagement.Domain.PartAgg
             child.UpdateQuantity(newQuantity);
             AddDomainEvent(new PartHierarchyChangedEvent(Id));
         }
+
         // ========================================
-        // ۷. مدیریت مجوز سازمان‌ها
+        // ۷. مجوز سازمان‌ها
         // ========================================
         public void AddOrganizationPermission(
             long organizationId,
@@ -274,6 +414,7 @@ namespace PartManagement.Domain.PartAgg
 
             AddDomainEvent(new PartOrganizationPermissionChangedEvent(Id, organizationId));
         }
+
         // ========================================
         // ۸. متدهای کمکی
         // ========================================
@@ -298,16 +439,9 @@ namespace PartManagement.Domain.PartAgg
             Note = note?.Trim();
         }
 
-
-
-
-
-
-
-
-
-
-
-
+        public void SetRevision(string revision)
+        {
+            Revision = string.IsNullOrWhiteSpace(revision) ? null : revision.Trim();
+        }
     }
-    }
+}

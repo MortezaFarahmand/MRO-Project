@@ -1,43 +1,172 @@
 ﻿@model PartManagement.Application.Contracts.Part.Commands.EditPartCommand
 
 <div class="modal-header">
-    <button type="button" class="close" data-dismiss="modal">X</button>
-    <h4 class="modal-title">Edit Part</h4>
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+    <h4 class="modal-title element-dir-Fa">
+        ویرایش قطعه
+        <small class="text-muted">@Model.PartNumber</small>
+    </h4>
 </div>
 
 <form asp-page="./Index" asp-page-handler="Edit"
       method="post" data-ajax="true" data-action="Refresh">
-    <div class="modal-body">
-        <input type="hidden" asp-for="Id" />
 
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label asp-for="Description">Description</label>
-                    <input class="form-control" asp-for="Description" />
+    <input type="hidden" asp-for="Id" />
+
+    <div class="modal-body part-form">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="active"><a href="#edit-basic" data-toggle="tab">اطلاعات پایه</a></li>
+            <li><a href="#edit-storage" data-toggle="tab">فنی و انبارش</a></li>
+            <li><a href="#edit-note" data-toggle="tab">یادداشت</a></li>
+        </ul>
+
+        <div class="tab-content" style="padding-top: 15px;">
+            <div class="tab-pane active" id="edit-basic">
+
+                @if (Model.IsSystemAdmin)
+                {
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Part Number فعلی</label>
+                                <input class="form-control" value="@Model.PartNumber" readonly />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="NewPartNumber">تغییر Part Number (فقط اضطراری)</label>
+                                <input asp-for="NewPartNumber" class="form-control"
+                                       placeholder="خالی بگذارید اگر تغییر نمی‌دهید" />
+                                <span class="help-block text-danger element-dir-Fa">
+                                    تغییر شماره قطعه فقط برای اصلاح اشتباه ثبت است و روی موجودی/سوابق اثر دارد.
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>Part Number</label>
+                                <input class="form-control" value="@Model.PartNumber" readonly />
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Description">Description</label>
+                            <input asp-for="Description" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Keyword">Keyword</label>
+                            <input asp-for="Keyword" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Specification">Specification</label>
+                            <input asp-for="Specification" class="form-control" />
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label asp-for="Keyword">Keyword</label>
-                    <input class="form-control" asp-for="Keyword" />
+
+            <div class="tab-pane" id="edit-storage">
+                <!-- همان بلوک ATA / وزن / حجم / ابعاد / سه چک‌باکس Create -->
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="AtaChapterId">ATA Chapter</label>
+                            <select asp-for="AtaChapterId" class="form-control" asp-items="Model.AtaChapters">
+                                <option value="">— Select ATA —</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label asp-for="PreferredEnvironment">Preferred Environment</label>
+                            <select asp-for="PreferredEnvironment" class="form-control" asp-items="Model.EnvironmentalClasses">
+                                <option value="">— Select —</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="WeightKg">Weight (Kg)</label>
+                            <input asp-for="WeightKg" type="number" step="0.001" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="VolumeM3">Volume (m³)</label>
+                            <input asp-for="VolumeM3" type="number" step="0.0001" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="LengthCm">L (cm)</label>
+                            <input asp-for="LengthCm" type="number" step="0.1" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="WidthCm">W (cm)</label>
+                            <input asp-for="WidthCm" type="number" step="0.1" min="0" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="HeightCm">H (cm)</label>
+                            <input asp-for="HeightCm" type="number" step="0.1" min="0" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 8px;">
+                    <div class="col-md-4">
+                        <div class="checkbox checkbox-danger">
+                            <input asp-for="IsHazardous" type="checkbox" id="EditIsHazardous" />
+                            <label for="EditIsHazardous">Hazardous</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="checkbox checkbox-warning">
+                            <input asp-for="IsEsdSensitive" type="checkbox" id="EditIsEsdSensitive" />
+                            <label for="EditIsEsdSensitive">ESD Sensitive</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="checkbox checkbox-info">
+                            <input asp-for="HasShelfLife" type="checkbox" id="EditHasShelfLife" />
+                            <label for="EditHasShelfLife">Shelf Life / FEFO</label>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="form-group">
-            <label asp-for="Specification">Specification</label>
-            <input class="form-control" asp-for="Specification" />
-        </div>
-
-        <div class="form-group">
-            <label asp-for="Note">Note</label>
-            <textarea class="form-control" asp-for="Note"></textarea>
+            <div class="tab-pane" id="edit-note">
+                <div class="form-group">
+                    <label asp-for="Note">Note</label>
+                    <textarea asp-for="Note" class="form-control" rows="4"></textarea>
+                </div>
+            </div>
         </div>
     </div>
 
     <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-info">Save</button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">بستن</button>
+        <button type="submit" class="btn btn-info waves-effect waves-light">
+            <i class="fa fa-save"></i> ذخیره تغییرات
+        </button>
     </div>
 </form>

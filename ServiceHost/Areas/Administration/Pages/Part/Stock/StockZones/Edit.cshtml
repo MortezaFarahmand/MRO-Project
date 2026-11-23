@@ -5,7 +5,7 @@
 
 <div class="modal-header">
     <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-    <h4 class="modal-title">Edit Zone "@Model.Code" (Store @Model.StoreName)</h4>
+    <h4 class="modal-title">Edit Zone "@Model.Code" (Store: @Model.StoreName)</h4>
 </div>
 
 <form asp-page="./Index" asp-page-handler="Edit"
@@ -62,7 +62,7 @@
                     <label asp-for="KeywordGroup">Keyword Group</label>
                     <input asp-for="KeywordGroup" class="form-control" />
                 </div>
-            </div> 
+            </div>
         </div>
 
         <div class="row">
@@ -106,6 +106,28 @@
                 </div>
             </div>
         </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="checkbox checkbox-primary">
+                    <input asp-for="AllowsHazardous" type="checkbox" id="AllowsHazardous" />
+                    <label for="AllowsHazardous">Allows Hazardous</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="checkbox checkbox-primary">
+                    <input asp-for="SupportsEsd" type="checkbox" id="SupportsEsd" />
+                    <label for="SupportsEsd">Supports ESD</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="checkbox checkbox-primary">
+                    <input asp-for="SupportsShelfLife" type="checkbox" id="SupportsShelfLife" />
+                    <label for="SupportsShelfLife">Supports Shelf Life / FEFO</label>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="modal-footer">

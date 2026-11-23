@@ -8,6 +8,7 @@ using PartManagement.Domain.Stock.StoreAgg;
 using PartManagement.Domain.StockAgg.StoreAgg;
 using System.Security.Cryptography.X509Certificates;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace PartManagement.Application.Stock
 {
@@ -92,7 +93,11 @@ namespace PartManagement.Application.Stock
                     command.LocationKind,
                     command.EnvironmentalClass,
                     command.MaxWeightKg,
-                    command.MaxVolumeM3);
+                    command.MaxVolumeM3,
+                    command.AllowsHazardous,
+                    command.SupportsEsd,
+                    command.SupportsShelfLife,
+                    command.DefaultStockTypeId);
 
                 _zoneRepository.Create(entity);
                 _zoneRepository.SaveChanges();
@@ -121,6 +126,7 @@ namespace PartManagement.Application.Stock
             {
                 entity.Edit(
                     command.Name,
+                    command.Code,
                     command.ZoneType,
                     command.AtaChapterId,
                     command.KeywordGroup,
@@ -128,7 +134,11 @@ namespace PartManagement.Application.Stock
                     command.LocationKind,
                     command.EnvironmentalClass,
                     command.MaxWeightKg,
-                    command.MaxVolumeM3);
+                    command.MaxVolumeM3,
+                    command.AllowsHazardous,
+                    command.SupportsEsd,
+                    command.SupportsShelfLife,
+                    command.DefaultStockTypeId);
 
                 _zoneRepository.SaveChanges();
                 return new OperationResult().Succeeded("ویرایش شد.");
@@ -269,6 +279,10 @@ namespace PartManagement.Application.Stock
                 EnvironmentalClass = x.EnvironmentalClass,
                 MaxWeightKg = x.MaxWeightKg,
                 MaxVolumeM3 = x.MaxVolumeM3,
+                AllowsHazardous = x.AllowsHazardous,
+                SupportsEsd = x.SupportsEsd,
+                SupportsShelfLife = x.SupportsShelfLife,
+                DefaultStockTypeId = x.DefaultStockTypeId,
                 IsActive = x.IsActive
             };
         }

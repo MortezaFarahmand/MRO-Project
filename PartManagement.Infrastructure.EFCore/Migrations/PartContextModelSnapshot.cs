@@ -523,8 +523,18 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
                     b.Property<decimal?>("FloatQuantity")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<bool>("HasShelfLife")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<decimal?>("HeightCm")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -532,8 +542,18 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
                     b.Property<bool>("IsEngineRelated")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsEsdSensitive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsGlobal")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("IsHazardous")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("IsUncontrolled")
                         .HasColumnType("bit");
@@ -586,6 +606,9 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
                     b.Property<long?>("StorageUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<decimal?>("VolumeM3")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("WeightKg")
                         .HasColumnType("decimal(18,2)");
 
@@ -595,7 +618,12 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PartNumber")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsGlobal] = 1");
+
+                    b.HasIndex("PartNumber", "OwnerOrganizationId")
+                        .IsUnique()
+                        .HasFilter("[IsGlobal] = 0 AND [OwnerOrganizationId] IS NOT NULL");
 
                     b.ToTable("Parts", (string)null);
                 });
@@ -661,6 +689,51 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
                         .IsUnique();
 
                     b.ToTable("PartAlternates", (string)null);
+                });
+
+            modelBuilder.Entity("PartManagement.Domain.PartAgg.PartApplicability", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AircraftModelId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("AircraftRegisterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("AircraftTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PartId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartId", "Level", "AircraftTypeId", "AircraftModelId", "AircraftRegisterId");
+
+                    b.ToTable("PartApplicabilities", (string)null);
                 });
 
             modelBuilder.Entity("PartManagement.Domain.PartAgg.PartHierarchy", b =>
@@ -1024,6 +1097,11 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
                     b.Property<long?>("AircraftModelId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("AllowsHazardous")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<int?>("AtaChapterId")
                         .HasColumnType("int");
 
@@ -1037,6 +1115,9 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
 
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<long?>("DefaultStockTypeId")
+                        .HasColumnType("bigint");
 
                     b.Property<int?>("EnvironmentalClass")
                         .HasColumnType("int");
@@ -1074,6 +1155,16 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
 
                     b.Property<long>("StoreId")
                         .HasColumnType("bigint");
+
+                    b.Property<bool>("SupportsEsd")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("SupportsShelfLife")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<int>("ZoneType")
                         .HasColumnType("int");
@@ -1142,6 +1233,17 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
                     b.Navigation("PrimaryPart");
                 });
 
+            modelBuilder.Entity("PartManagement.Domain.PartAgg.PartApplicability", b =>
+                {
+                    b.HasOne("PartManagement.Domain.PartAgg.Part", "Part")
+                        .WithMany("Applicabilities")
+                        .HasForeignKey("PartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Part");
+                });
+
             modelBuilder.Entity("PartManagement.Domain.PartAgg.PartHierarchy", b =>
                 {
                     b.HasOne("PartManagement.Domain.PartAgg.Part", "ChildPart")
@@ -1208,47 +1310,51 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
 
                     b.OwnsOne("PartManagement.Domain.StockAgg.StoreAgg.StorePlacementPolicy", "PlacementPolicy", b1 =>
                         {
-                            b1.Property<long>("StoreId1")
+                            b1.Property<long>("StoreId")
                                 .HasColumnType("bigint");
 
-                            b1.Property<int>("Mode")
-                                .HasColumnType("int")
-                                .HasColumnName("Placement_Mode");
-
-                            b1.Property<bool>("UseAircraftModel")
-                                .HasColumnType("bit")
-                                .HasColumnName("Placement_UseAircraftModel");
-
-                            b1.Property<bool>("UseAtaChapter")
-                                .HasColumnType("bit")
-                                .HasColumnName("Placement_UseAta");
-
-                            b1.Property<bool>("UseEnvironmentalClass")
-                                .HasColumnType("bit")
-                                .HasColumnName("Placement_UseEnvClass");
-
-                            b1.Property<bool>("UseKeywordGroup")
-                                .HasColumnType("bit")
-                                .HasColumnName("Placement_UseKeyword");
-
-                            b1.Property<bool>("UseLocationKind")
-                                .HasColumnType("bit")
-                                .HasColumnName("Placement_UseLocationKind");
-
-                            b1.Property<bool>("UsePartPhysical")
-                                .HasColumnType("bit")
-                                .HasColumnName("Placement_UsePartPhysical");
-
-                            b1.Property<bool>("UseStockType")
-                                .HasColumnType("bit")
-                                .HasColumnName("Placement_UseStockType");
-
-                            b1.HasKey("StoreId1");
+                            b1.HasKey("StoreId");
 
                             b1.ToTable("Stores");
 
                             b1.WithOwner()
-                                .HasForeignKey("StoreId1");
+                                .HasForeignKey("StoreId");
+
+                            b1.OwnsMany("PartManagement.Domain.Stock.StoreAgg.PlacementCriterion", "Criteria", b2 =>
+                                {
+                                    b2.Property<int>("Id")
+                                        .ValueGeneratedOnAdd()
+                                        .HasColumnType("int");
+
+                                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b2.Property<int>("Id"));
+
+                                    b2.Property<int>("Enforcement")
+                                        .HasColumnType("int")
+                                        .HasColumnName("Enforcement");
+
+                                    b2.Property<int>("Priority")
+                                        .HasColumnType("int")
+                                        .HasColumnName("Priority");
+
+                                    b2.Property<long>("StoreId")
+                                        .HasColumnType("bigint");
+
+                                    b2.Property<int>("Type")
+                                        .HasColumnType("int")
+                                        .HasColumnName("CriterionType");
+
+                                    b2.HasKey("Id");
+
+                                    b2.HasIndex("StoreId", "Type")
+                                        .IsUnique();
+
+                                    b2.ToTable("StorePlacementCriteria", (string)null);
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("StoreId");
+                                });
+
+                            b1.Navigation("Criteria");
                         });
 
                     b.OwnsOne("PartManagement.Domain.StockAgg.StoreAgg.StoreReceivingPolicy", "ReceivingPolicy", b1 =>
@@ -1315,6 +1421,8 @@ namespace PartManagement.Infrastructure.EFCore.Migrations
 
             modelBuilder.Entity("PartManagement.Domain.PartAgg.Part", b =>
                 {
+                    b.Navigation("Applicabilities");
+
                     b.Navigation("Children");
 
                     b.Navigation("Manufacturers");
