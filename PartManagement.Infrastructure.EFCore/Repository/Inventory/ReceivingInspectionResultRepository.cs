@@ -40,5 +40,14 @@ namespace PartManagement.Infrastructure.EFCore.Repository.Inventory
                 .OrderBy(x => x.DeadlineAt)
                 .ToList();
         }
+
+        public ReceivingInspectionResult GetByReceiptLine(long receiptId, long receiptLineId)
+        {
+            return _context.ReceivingInspectionResults
+                .FirstOrDefault(x =>
+                    x.ReceiptId == receiptId &&
+                    x.ReceiptLineId == receiptLineId);
+        }
+
     }
 }

@@ -84,6 +84,21 @@
                         </div>
                     </div>
                     <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="element-dir-Fa">چیدمان پس از پذیرش (Putaway)</label>
+                            <select name="PutawayAfterReceipt" class="form-control"
+                                    asp-for="Receiving.PutawayAfterReceipt">
+                                <option value="0">Off – غیرفعال</option>
+                                <option value="1">Optional – اختیاری</option>
+                                <option value="2">Warning – هشدار</option>
+                                <option value="3">Mandatory – اجباری</option>
+                            </select>
+                            <span class="help-block element-dir-Fa">
+                                بعد از Approve بازرسی، موجودی وارد صف Putaway شود یا نه.
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
                         <div class="form-group policy-checkbox-group">
                             <div class="checkbox checkbox-primary">
                                 <input type="checkbox" id="AllowOneStep"

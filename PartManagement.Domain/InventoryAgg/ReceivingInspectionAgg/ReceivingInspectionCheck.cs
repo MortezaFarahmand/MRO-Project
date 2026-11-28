@@ -29,7 +29,7 @@ namespace PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg
                 throw new InvalidOperationException("این آیتم اجازه N/A ندارد.");
 
             Outcome = outcome;
-            Remark = string.IsNullOrWhiteSpace(remark) ? null : remark.Trim();
+            Remark = string.IsNullOrWhiteSpace(remark) ? string.Empty : remark.Trim();
             AnsweredAt = DateTime.UtcNow;
             AnsweredByUserId = userId;
         }

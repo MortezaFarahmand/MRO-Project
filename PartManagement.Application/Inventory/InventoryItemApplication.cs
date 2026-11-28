@@ -4,6 +4,8 @@ using PartManagement.Application.Contracts.Inventory.InventoryItem.Commands;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.DTOs;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.Queries;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
+using PartManagement.Domain.Stock.StoreAgg;
+using PartManagement.Domain.StockAgg.StoreAgg.Enum;
 
 namespace PartManagement.Application.Inventory
 {
@@ -11,6 +13,7 @@ namespace PartManagement.Application.Inventory
     {
         private readonly IInventoryItemRepository _repository;
         private readonly IAuthHelper _authHelper;
+        private readonly IStoreRepository _storeRepository;
 
         public InventoryItemApplication(
             IInventoryItemRepository repository,
@@ -24,7 +27,7 @@ namespace PartManagement.Application.Inventory
         {
             if (_repository.ExistsSerialNumber(command.SerialNumber))
                 return new OperationResult().Failed("شماره سریال تکراری است");
-
+            
             var item = InventoryItem.CreateSerialized(
                 command.PartId,
                 command.SerialNumber,

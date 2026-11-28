@@ -15,6 +15,7 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
             builder.Property(x => x.ResultId).IsRequired();
             builder.Property(x => x.InspectionItemId).IsRequired();
             builder.Property(x => x.StepIndex).IsRequired();
+            builder.Property(x => x.Remark).HasMaxLength(2000).IsRequired(false);
 
             builder.HasOne<ReceivingInspectionItem>()
                 .WithMany()

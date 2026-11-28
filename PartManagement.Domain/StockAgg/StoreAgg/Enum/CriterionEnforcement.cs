@@ -2,10 +2,10 @@
 {
     public enum CriterionEnforcement
     {
-        Off = 0,
-        Suggested = 1,
-        Warning = 2,
-        Mandatory = 3
+        Off = 0,        // اصلاً پیشنهاد/الزام نیست
+        Suggested = 1,   // کاربر می‌تواند بعداً چیدمان کند
+        Warning = 2,    // UI هشدار می‌دهد ولی بلاک نمی‌کند
+        Mandatory = 3   // تا Putaway Confirm نشود، Issue/خروج مجاز نیست
     }
 
     public enum CriterionType

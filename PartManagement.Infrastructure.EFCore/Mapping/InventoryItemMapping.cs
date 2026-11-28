@@ -17,6 +17,9 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
             builder.Property(x => x.Note).HasMaxLength(1000);
             builder.Property(x => x.Quantity).HasPrecision(18, 4);
             builder.Property(x => x.FlightHoursAtInstall).HasPrecision(18, 2);
+            builder.Property(x => x.NeedsPutaway);
+            builder.Property(x => x.CurrentZoneId).IsRequired(false);
+            builder.HasIndex(x => x.NeedsPutaway);
 
             builder.HasIndex(x => x.SerialNumber);
             builder.HasIndex(x => x.BatchNumber);

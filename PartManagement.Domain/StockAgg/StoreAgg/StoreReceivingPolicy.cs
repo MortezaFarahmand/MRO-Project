@@ -1,4 +1,5 @@
-﻿using PartManagement.Domain.StockAgg.StoreAgg.Enum;
+﻿using PartManagement.Domain.InventoryAgg.PutawayAgg;
+using PartManagement.Domain.StockAgg.StoreAgg.Enum;
 
 namespace PartManagement.Domain.StockAgg.StoreAgg
 {
@@ -22,6 +23,11 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
         /// <summary>Zone موقت Hold/Quarantine بعد از دریافت و قبل از تأیید</summary>
         public long? DefaultReceivingHoldZoneId { get; private set; }
 
+       // | --- | --- |
+       /// <summary> Off : بعد از Approve فقط موجودی؛ بدون صف Putaway || Optional : در لیست Candidates می‌آید؛ اجباری نیست || Warning : بعد از Approve پیام «چیدمان انجام نشده» || Mandatory : CanIssue / خروج = false تا Zone نهایی ست شود یا Putaway Confirmed </summary>
+        public PutawayEnforcement PutawayAfterReceipt { get; private set; }
+
+
         protected StoreReceivingPolicy() { }
 
         /// <summary>ایجاد امن با پیش‌فرض بدون بازرسی</summary>
@@ -39,25 +45,29 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
             InspectionMode mode,
             int? deadlineHours,
             bool allowOneStep,
-            long? holdZoneId)
+            long? holdZoneId,
+            PutawayEnforcement putawayAfterReceipt)
         {
             StoreId = storeId;
             InspectionMode = mode;
             InspectionDeadlineHours = deadlineHours > 0 ? deadlineHours : null;
             AllowOneStepReceiveAndInspect = allowOneStep;
             DefaultReceivingHoldZoneId = holdZoneId;
+            PutawayAfterReceipt = putawayAfterReceipt;
         }
 
         public void Update(
             InspectionMode mode,
             int? deadlineHours,
             bool allowOneStep,
-            long? holdZoneId)
+            long? holdZoneId,
+            PutawayEnforcement putawayAfterReceipt)
         {
             InspectionMode = mode;
             InspectionDeadlineHours = deadlineHours > 0 ? deadlineHours : null;
             AllowOneStepReceiveAndInspect = allowOneStep;
             DefaultReceivingHoldZoneId = holdZoneId;
+            PutawayAfterReceipt = putawayAfterReceipt;
         }
 
         public bool RequiresInspection =>

@@ -18,7 +18,9 @@ namespace PartManagement.Infrastructure.EFCore.Repository.Inventory
             _context = context;
         }
 
-        public List<ReceivingInspectionItem> GetActiveOrdered(long? stockTypeId = null, string keyword = null)
+        public List<ReceivingInspectionItem> GetActiveOrdered(
+                                                    long? stockTypeId = null,
+                                                    string? keyword = null)
         {
             var q = _context.ReceivingInspectionItems.Where(x => x.IsActive);
 
@@ -26,8 +28,12 @@ namespace PartManagement.Infrastructure.EFCore.Repository.Inventory
                 q = q.Where(x => x.StockTypeId == null || x.StockTypeId == stockTypeId);
 
             if (!string.IsNullOrWhiteSpace(keyword))
-                q = q.Where(x => x.ApplicableKeyword == null
-                                 || x.ApplicableKeyword == keyword);
+            {
+                q = q.Where(x =>
+                    x.ApplicableKeyword == null
+                    || x.ApplicableKeyword == ""
+                    || x.ApplicableKeyword == keyword);
+            }
 
             return q.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Code).ToList();
         }

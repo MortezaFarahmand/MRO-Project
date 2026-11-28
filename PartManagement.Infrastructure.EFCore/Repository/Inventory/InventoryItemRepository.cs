@@ -1,4 +1,5 @@
 ﻿using _0_Framework.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg.Enum;
 
@@ -68,6 +69,29 @@ namespace PartManagement.Infrastructure.EFCore.Repository
             return query
                 .OrderByDescending(x => x.Id)
                 .ToList();
+        }
+
+        public List<InventoryItem> GetPendingPutaway(long? storeId, long? organizationId)
+        {
+            var q = _context.InventoryItems
+                .Include(x => x.Part)
+                .Where(x => x.NeedsPutaway && x.Status == InventoryStatus.InStock);
+
+            if (storeId.HasValue)
+                q = q.Where(x => x.StoreId == storeId.Value);
+
+            if (organizationId.HasValue)
+                q = q.Where(x => x.OwnerOrganizationId == organizationId.Value);
+
+            return q.OrderByDescending(x => x.Id).Take(200).ToList();
+        }
+
+        public InventoryItem GetWithPart(long inventoryItemId)
+        {
+            return _context.InventoryItems
+        .Include(x => x.Part)
+            .ThenInclude(p => p.Applicabilities) 
+        .FirstOrDefault(x => x.Id == inventoryItemId);
         }
     }
 }

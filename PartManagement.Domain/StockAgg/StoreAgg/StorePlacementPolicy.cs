@@ -6,9 +6,11 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
     public class StorePlacementPolicy
     {
         public long StoreId { get; private set; }
+        
 
         private readonly List<PlacementCriterion> _criteria = new();
         public IReadOnlyCollection<PlacementCriterion> Criteria => _criteria.AsReadOnly();
+
 
         protected StorePlacementPolicy() { }
 

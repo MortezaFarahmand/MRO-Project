@@ -1,0 +1,65 @@
+﻿@model PartManagement.Application.Contracts.Inventory.ReceivingInspection.Commands.EditInspectionItemCommand
+
+<form method="post" data-ajax="true" data-action="Refresh"
+      asp-page="./Index" asp-page-handler="Edit">
+    <input type="hidden" asp-for="Id" />
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">×</button>
+        <h4 class="modal-title">Edit Inspection Item</h4>
+    </div>
+    <div class="modal-body">
+        <div class="form-group">
+            <label>Title</label>
+            <input asp-for="Title" class="form-control" required />
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <input asp-for="Description" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label>Help Text</label>
+            <textarea asp-for="HelpText" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Display Order</label>
+            <input asp-for="DisplayOrder" class="form-control" type="number" />
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox checkbox-primary">
+                <input asp-for="IsMandatory" type="checkbox" id="IsMandatory" class="js-mandatory" />
+                <label for="IsMandatory">Mandatory</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="checkbox checkbox-primary">
+                <input asp-for="AllowNotApplicable" type="checkbox" id="AllowNotApplicable" class="js-allow-na" />
+                <label for="AllowNotApplicable">Allow N/A</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Applicable Keyword</label>
+            <input asp-for="ApplicableKeyword" class="form-control" />
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-success">Save</button>
+    </div>
+</form>
+
+<script>
+    (function () {
+        var m = document.getElementById('IsMandatory');
+        var n = document.getElementById('AllowNotApplicable');
+        if (!m || !n) return;
+
+        m.addEventListener('change', function () {
+            if (m.checked) n.checked = false;
+        });
+        n.addEventListener('change', function () {
+            if (n.checked) m.checked = false;
+        });
+    })();
+</script>

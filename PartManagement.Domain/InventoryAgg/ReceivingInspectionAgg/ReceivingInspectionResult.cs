@@ -62,7 +62,9 @@ namespace PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg
                 TotalSteps = ordered.Count,
                 CompletedSteps = 0,
                 CurrentStepIndex = 0,
-                IsOverridden = false
+                IsOverridden = false,
+                Notes = string.Empty,
+                OverrideReason = string.Empty
             };
 
             if (deadlineHours.HasValue && deadlineHours.Value > 0)
@@ -160,7 +162,7 @@ namespace PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg
             Status = finalStatus;
             InspectorUserId = inspectorUserId;
             InspectedAt = DateTime.UtcNow;
-            Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+            Notes = string.IsNullOrWhiteSpace(notes) ? string.Empty : notes.Trim();
         }
 
         public void Approve(long inspectorUserId, string notes, IReadOnlyCollection<long> mandatoryItemIds) =>

@@ -7,10 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="InventoryAgg\PutawayAgg\NewFolder\**" />
     <Compile Remove="PartAgg\NewFolder\**" />
     <Compile Remove="StockAgg\StoreAgg\NewFolder\**" />
+    <EmbeddedResource Remove="InventoryAgg\PutawayAgg\NewFolder\**" />
     <EmbeddedResource Remove="PartAgg\NewFolder\**" />
     <EmbeddedResource Remove="StockAgg\StoreAgg\NewFolder\**" />
+    <None Remove="InventoryAgg\PutawayAgg\NewFolder\**" />
     <None Remove="PartAgg\NewFolder\**" />
     <None Remove="StockAgg\StoreAgg\NewFolder\**" />
   </ItemGroup>

@@ -17,6 +17,8 @@ namespace PartManagement.Application.Stock.Services
             _zoneRepository = zoneRepository;
         }
 
+
+
         public PutawayResultDto Suggest(PutawayRequestDto request)
         {
             var store = _storeRepository.GetWithDetails(request.StoreId);

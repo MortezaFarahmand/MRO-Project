@@ -13,6 +13,8 @@ using PartManagement.Application;
 using PartManagement.Application.Basic_data;
 using PartManagement.Application.Contracts.Basic_data.EquipmentType;
 using PartManagement.Application.Contracts.Inventory.InventoryItem;
+using PartManagement.Application.Contracts.Inventory.Putaway;
+using PartManagement.Application.Contracts.Inventory.Receipt;
 using PartManagement.Application.Contracts.Inventory.ReceivingInspection;
 using PartManagement.Application.Contracts.Inventory.StockMovement;
 using PartManagement.Application.Contracts.Part;
@@ -29,6 +31,8 @@ using PartManagement.Application.StockApplications;
 using PartManagement.Configuration.Permissions;
 using PartManagement.Domain.Basic_data.EquipmentTypeAgg;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
+using PartManagement.Domain.InventoryAgg.PutawayAgg;
+using PartManagement.Domain.InventoryAgg.ReceiptAgg;
 using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg;
 using PartManagement.Domain.PartAgg;
@@ -75,6 +79,13 @@ namespace PartManagement.Configuration
             services.AddTransient<IStoreZoneRepository, StoreZoneRepository>();
             services.AddTransient<IStoreZoneApplication, StoreZoneApplication>();
 
+            services.AddTransient<IReceiptRepository, ReceiptRepository>();
+            services.AddTransient<IReceiptApplication, ReceiptApplication>();
+            services.AddTransient<IReceiptPostInspectionService, ReceiptPostInspectionService>();
+
+            services.AddTransient<IPutawayApplication, PutawayApplication>();
+            services.AddTransient<IPutawayRepository, PutawayRepository>();
+
             services.AddTransient<IPutawayService, PutawayService>();
 
             services.AddTransient<IOrganizationQuery, OrganizationQuery>();
@@ -86,7 +97,7 @@ namespace PartManagement.Configuration
             services.AddTransient<ICityQuery, CityQuery>();
 
             services.AddTransient<IStationQuery, StationQuery>();
-
+                        
             services.AddTransient<IPermissionExposer, PartPermissionExposer>();
 
             services.AddTransient<IDomainEventDispatcher, NullDomainEventDispatcher>();

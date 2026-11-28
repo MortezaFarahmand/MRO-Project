@@ -155,6 +155,7 @@ namespace PartManagement.Application.Stock
                 InspectionDeadlineHours = store.ReceivingPolicy?.InspectionDeadlineHours,
                 AllowOneStepReceiveAndInspect = store.ReceivingPolicy?.AllowOneStepReceiveAndInspect ?? false,
                 DefaultReceivingHoldZoneId = store.ReceivingPolicy?.DefaultReceivingHoldZoneId,
+                PutawayAfterReceipt = store.ReceivingPolicy?.PutawayAfterReceipt ?? PutawayEnforcement.Optional,
 
                 // Placement – فقط مدل جدید
                 PlacementCriteria = store.PlacementPolicy?.Criteria?
@@ -342,9 +343,10 @@ namespace PartManagement.Application.Stock
 
             store.SetReceivingPolicy(
                         command.InspectionMode,
-                command.InspectionDeadlineHours,
-                command.AllowOneStepReceiveAndInspect,
-                command.DefaultReceivingHoldZoneId);
+                        command.InspectionDeadlineHours,
+                        command.AllowOneStepReceiveAndInspect,
+                        command.DefaultReceivingHoldZoneId,
+                        command.PutawayAfterReceipt);
 
             _storeRepository.SaveChanges();
             return result.Succeeded("سیاست دریافت ذخیره شد.");

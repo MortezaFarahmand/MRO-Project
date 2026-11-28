@@ -1,0 +1,93 @@
+﻿@model PartManagement.Application.Contracts.Inventory.Receipt.Commands.CreateReceiptCommand
+
+<form method="post"
+      data-ajax="true"
+      data-action="Refresh"
+      asp-page="./Index"
+      asp-page-handler="Create"
+      novalidate>
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">×</button>
+        <h4 class="modal-title">New Receipt</h4>
+    </div>
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label>Number <span class="text-muted">(optional – auto if empty)</span></label>
+                <input asp-for="Number" class="form-control" placeholder="Auto if empty" />
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Store <span class="text-danger">*</span></label>
+                <select asp-for="StoreId" class="form-control" asp-items="Model.Stores" required>
+                    <option value="">— Select —</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label>Organization <span class="text-danger">*</span></label>
+                @if (Model.IsOrganizationLocked)
+                {
+                    <input type="hidden" asp-for="OrganizationId" />
+                    <select class="form-control" disabled asp-items="Model.Organizations"></select>
+                }
+                else
+                {
+                    <select asp-for="OrganizationId" class="form-control" asp-items="Model.Organizations" required>
+                        <option value="">— Select —</option>
+                    </select>
+                }
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Supplier</label>
+                <input asp-for="SupplierName" class="form-control" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label>Reference Doc (PO / AWB)</label>
+                <input asp-for="ReferenceDoc" class="form-control" />
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Note</label>
+                <input asp-for="Note" class="form-control" />
+            </div>
+        </div>
+
+        <hr />
+        <h5 class="element-dir-Fa">خط ورود (اختیاری در ایجاد)</h5>
+        <div class="row">
+            <div class="col-md-2 form-group">
+                <label>PartId</label>
+                <input name="Lines[0].PartId" class="form-control" type="number" min="0" />
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Part Number</label>
+                <input name="Lines[0].PartNumber" class="form-control" />
+            </div>
+            <div class="col-md-2 form-group">
+                <label>Qty</label>
+                <input name="Lines[0].QtyExpected" class="form-control" type="number" step="any" min="0" />
+            </div>
+            <div class="col-md-2 form-group">
+                <label>Serial</label>
+                <input name="Lines[0].SerialNumber" class="form-control" />
+            </div>
+            <div class="col-md-3 form-group">
+                <label>Batch</label>
+                <input name="Lines[0].BatchNumber" class="form-control" />
+            </div>
+        </div>
+        <p class="text-muted element-dir-Fa" style="font-size:12px;">
+            اگر PartId و Qty خالی باشند، فقط هدر سند ذخیره می‌شود؛ بعداً می‌توانید خط اضافه کنید.
+        </p>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-success">Save</button>
+    </div>
+</form>

@@ -4,6 +4,6 @@ namespace PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg
 {
     public interface IReceivingInspectionItemRepository : IRepository<long, ReceivingInspectionItem>
     {
-        List<ReceivingInspectionItem> GetActiveOrdered(long? stockTypeId = null, string keyword = null);
+        List<ReceivingInspectionItem> GetActiveOrdered(long? stockTypeId = null, string? keyword = null);
     }
 }

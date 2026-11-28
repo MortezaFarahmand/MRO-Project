@@ -7,5 +7,6 @@ namespace PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg
         ReceivingInspectionResult GetWithChecks(long id);
         List<ReceivingInspectionResult> GetByReceipt(long receiptId);
         List<ReceivingInspectionResult> GetPendingByStore(long storeId);
+        ReceivingInspectionResult GetByReceiptLine(long receiptId, long receiptLineId);
     }
 }

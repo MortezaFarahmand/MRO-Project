@@ -15,6 +15,9 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
         public string? BatchNumber { get; private set; }        // برای Batch
         public string? LotNumber { get; private set; }
 
+        public long? ZoneId { get; private set; }
+        public bool NeedsPutaway { get; private set; }
+
         public decimal? Quantity { get; private set; }          // برای Consumable / Uncontrolled
         public InventoryStatus Status { get; private set; }
 
@@ -36,6 +39,7 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
 
 
         public Part Part { get; private set; }
+        
 
         private InventoryItem() { }
 
@@ -148,6 +152,21 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
         public void ApplyInspectionOutcome(InspectionStatus status)
         {
             InspectionStatus = status;
+        }
+
+        public void MarkNeedsPutaway(bool value) => NeedsPutaway = value;
+
+        public void PutAway(long toZoneId, long? fromZoneId, long userId)
+        {
+            if (toZoneId <= 0)
+                throw new DomainException("زون مقصد الزامی است.");
+
+            if (Status != InventoryStatus.InStock && Status != InventoryStatus.Quarantined)
+                throw new DomainException("فقط موجودی قابل چیدمان است.");
+
+            ZoneId = toZoneId;
+            CurrentZoneId = toZoneId;
+            NeedsPutaway = false;
         }
     }
 }

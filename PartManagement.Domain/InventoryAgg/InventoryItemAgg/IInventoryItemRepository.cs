@@ -10,5 +10,7 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
         List<InventoryItem> GetByStoreId(long storeId);
         List<InventoryItem> Search(long? partId, long? storeId, string serialNumber, string batchNumber, InventoryStatus? status);
         bool ExistsSerialNumber(string serialNumber);
+        List<InventoryItem> GetPendingPutaway(long? storeId, long? organizationId);
+        InventoryItem GetWithPart(long inventoryItemId);
     }
 }

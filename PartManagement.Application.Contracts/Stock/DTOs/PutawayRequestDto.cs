@@ -8,7 +8,7 @@ namespace PartManagement.Application.Contracts.Stock.DTOs
 
         // مشخصات قطعه / موجودی برای ارزیابی معیارها
         public long? AtaChapterId { get; set; }
-        public string KeywordGroup { get; set; }
+        public string? KeywordGroup { get; set; }
         public long? AircraftModelId { get; set; }
         public long? StockTypeId { get; set; }
 
@@ -22,5 +22,6 @@ namespace PartManagement.Application.Contracts.Stock.DTOs
         /// <summary>اگر فقط Zoneهای خاص مدنظر است (مثلاً بعد از Hold)</summary>
         public List<long> CandidateZoneIds { get; set; }
         public List<ZoneType> TargetZoneTypes { get; set; }
+        public long PartId { get; set; }
     }
 }

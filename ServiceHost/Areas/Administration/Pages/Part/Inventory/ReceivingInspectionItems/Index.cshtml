@@ -1,0 +1,114 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.ReceivingInspectionItems.IndexModel
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Receiving Inspection Checklist";
+    var flash = Model.Message ?? TempData["Message"] as string;
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+        @if (Model.CanManage)
+        {
+            <p class="pull-right">
+                <a class="btn btn-success btn-lg"
+                   href="#showmodal=@Url.Page("./Index", "Create")">New Item</a>
+            </p>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(flash))
+{
+    <div class="alert alert-info">@flash</div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Search</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <input class="form-control" asp-for="Code" placeholder="Code" />
+                    <select class="form-control" asp-for="IsActive">
+                        <option value="">— Active —</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <button type="submit" class="btn btn-success m-l-10">Search</button>
+                    <a class="btn btn-primary m-l-10" asp-page="./Index">View All</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Items (@Model.Items.Count)</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped" id="datatable">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Order</th>
+                            <th>Mandatory</th>
+                            <th>Active</th>
+                            <th>Operation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Code</td>
+                            <td>@item.Title</td>
+                            <td>@item.DisplayOrder</td>
+                            <td>@(item.IsMandatory ? "Yes" : "No")</td>
+                            <td>@(item.IsActive ? "Yes" : "No")</td>
+                            <td>
+                                @if (Model.CanManage)
+                                {
+                                    <a class="btn btn-warning btn-xs"
+                                       href="#showmodal=@Url.Page("./Index", "Edit", new { id = item.Id })">
+                                        Edit
+                                    </a>
+                                    @if (item.IsActive)
+                                    {
+                                        <a class="btn btn-danger btn-xs"
+                                           asp-page="./Index" asp-page-handler="Deactivate"
+                                           asp-route-id="@item.Id">Deactivate</a>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-success btn-xs"
+                                           asp-page="./Index" asp-page-handler="Activate"
+                                           asp-route-id="@item.Id">Activate</a>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/AdminTheme/assets/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/AdminTheme/assets/datatables/dataTables.bootstrap.js"></script>
+    <script>
+        $(function () {
+            $('#datatable').DataTable({ pageLength: 25, searching: false });
+        });
+    </script>
+}

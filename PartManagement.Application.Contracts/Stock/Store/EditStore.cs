@@ -12,6 +12,7 @@ namespace PartManagement.Application.Contracts.Stock.Store
         public int? InspectionDeadlineHours { get; set; }
         public bool AllowOneStepReceiveAndInspect { get; set; }
         public long? DefaultReceivingHoldZoneId { get; set; }
+        public PutawayEnforcement PutawayAfterReceipt { get; set; }
 
 
         //public InspectionMode? ReceivingInspectionMode { get; set; }

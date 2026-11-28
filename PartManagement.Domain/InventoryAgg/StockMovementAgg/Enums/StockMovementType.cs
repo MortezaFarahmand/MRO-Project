@@ -14,6 +14,7 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg.Enums
         Adjustment = 4,           // تعدیل موجودی (انبارگردانی)
         ReturnToStock = 5,        // برگشت به انبار
         Scrap = 6,                // اسقاط
-        Quarantine = 7            // انتقال به قرنطینه
+        Quarantine = 7,           // انتقال به قرنطینه
+        Putaway = 8               //چیدمان کالا در انبار
     }
 }

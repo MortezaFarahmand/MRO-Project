@@ -1,9 +1,4 @@
 ﻿using PartManagement.Domain.StockAgg.StoreAgg.Enum;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PartManagement.Application.Contracts.Stock.Commands
 {
@@ -14,5 +9,6 @@ namespace PartManagement.Application.Contracts.Stock.Commands
         public int? InspectionDeadlineHours { get; set; }
         public bool AllowOneStepReceiveAndInspect { get; set; }
         public long? DefaultReceivingHoldZoneId { get; set; }
+        public PutawayEnforcement PutawayAfterReceipt { get; set; }
     }
 }

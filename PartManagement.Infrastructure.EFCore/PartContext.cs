@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PartManagement.Domain.Basic_data.EquipmentTypeAgg;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
+using PartManagement.Domain.InventoryAgg.PutawayAgg;
+using PartManagement.Domain.InventoryAgg.ReceiptAgg;
 using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg;
 using PartManagement.Domain.PartAgg;
@@ -25,7 +27,10 @@ namespace PartManagement.Infrastructure.EFCore
         public DbSet<ReceivingInspectionItem> ReceivingInspectionItems { get; set; }
         public DbSet<ReceivingInspectionResult> ReceivingInspectionResults { get; set; }
         public DbSet<ReceivingInspectionCheck> ReceivingInspectionChecks { get; set; }
-
+        public DbSet<Receipt> Receipts { get; set; }
+        public DbSet<ReceiptLine> ReceiptLines { get; set; }
+        public DbSet<Putaway> Putaways { get; set; }
+        public DbSet<PutawayLine> PutawayLines { get; set; }
 
         public PartContext(DbContextOptions<PartContext> options) : base(options)
         {

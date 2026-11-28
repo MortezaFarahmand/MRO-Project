@@ -21,6 +21,9 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
         public long? RelatedDocumentId { get; private set; }   // مثلاً WorkOrderId یا PurchaseOrderId
         public string? RelatedDocumentType { get; private set; } // "WorkOrder", "PurchaseOrder", ...
 
+        public long? FromZoneId { get; private set; }
+        public long? ToZoneId { get; private set; }
+
         public long? OrganizationId { get; private set; }
         public string? Note { get; private set; }
         public DateTime MovementDate { get; private set; }
@@ -135,6 +138,44 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
                 Note = note,
                 MovementDate = DateTime.UtcNow,
                 CreatedBy = createdBy
+            };
+        }
+
+        public static StockMovement CreatePutaway(
+            long organizationId,
+            long storeId,
+            long partId,
+            long inventoryItemId,
+            decimal quantity,
+            string serialNumber,
+            string batchNumber,
+            long? fromZoneId,
+            long toZoneId,
+            long? relatedDocumentId,
+            string note,
+            long createdBy)
+        {
+            return new StockMovement
+            {
+                MovementNumber = $"PA-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                MovementType = StockMovementType.Putaway,
+                PartId = partId,
+                InventoryItemId = inventoryItemId,
+                FromStoreId = storeId,
+                ToStoreId = storeId,
+                Quantity = quantity,
+                SerialNumber = serialNumber ?? string.Empty,
+                BatchNumber = batchNumber ?? string.Empty,
+                RelatedDocumentId = relatedDocumentId,
+                RelatedDocumentType = "Putaway",
+                FromZoneId = fromZoneId,
+                ToZoneId = toZoneId,
+                OrganizationId = organizationId,
+                Note = string.IsNullOrWhiteSpace(note)
+                    ? $"Putaway to zone {toZoneId}"
+                    : note.Trim(),
+                MovementDate = DateTime.UtcNow
+                
             };
         }
 

@@ -1,0 +1,148 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.Putaways.IndexModel
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Putaway / چیدمان";
+    var flash = Model.Message ?? TempData["Message"] as string;
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(flash))
+{
+    <div class="alert alert-info alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">×</button>
+        @flash
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Filter</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <select class="form-control" asp-for="StoreId" asp-items="Model.Stores">
+                        <option value="">— Store —</option>
+                    </select>
+                    <button type="submit" class="btn btn-success m-l-10">Search</button>
+                    <a class="btn btn-primary m-l-10" asp-page="./Index">View All</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Pending Putaway (@Model.Candidates.Count)</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped" id="datatable">
+                    <thead>
+                        <tr>
+                            <th>Item Id</th>
+                            <th>Part</th>
+                            <th>Serial</th>
+                            <th>Batch</th>
+                            <th>Qty</th>
+                            <th>Store</th>
+                            <th>Current Zone</th>
+                            <th>To Zone</th>
+                            <th>Operation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Candidates)
+                        {
+                            <tr>
+                                <td>@c.InventoryItemId</td>
+                                <td>@c.PartId @c.PartNumber</td>
+                                <td>@c.SerialNumber</td>
+                                <td>@c.BatchNumber</td>
+                                <td>@c.Quantity</td>
+                                <td>@c.StoreId @c.StoreName</td>
+                                <td>@(c.CurrentZoneId?.ToString() ?? "—")</td>
+                                <td>
+                                    <form method="post" asp-page-handler="QuickPutAway" class="form-inline">
+                                        <input type="hidden" name="inventoryItemId" value="@c.InventoryItemId" />
+                                        <input type="hidden" name="storeId" value="@c.StoreId" />
+                                        <select name="toZoneId" class="form-control input-sm" required style="min-width:140px;">
+                                            <option value="">— Zone —</option>
+                                            @if (Model.Zones != null)
+                                            {
+                                                foreach (var z in Model.Zones)
+                                                {
+                                                    <option value="@z.Value">@z.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-success btn-sm m-l-5"
+                                                onclick="return confirm('ثبت چیدمان؟');">
+                                            Put Away
+                                        </button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-info btn-xs btn-suggest"
+                                            data-item="@c.InventoryItemId">
+                                        Suggest
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            // DataTables فقط اگر پلاگین لود شده باشد
+            if ($.fn.DataTable) {
+                $('#datatable').DataTable({ pageLength: 25, searching: false });
+            }
+
+            $(document).on('click', '.btn-suggest', function (e) {
+                e.preventDefault();
+
+                var id = $(this).data('item');
+                var $select = $(this).closest('tr').find('select[name="toZoneId"]');
+
+                var url = window.location.pathname
+                    + '?handler=Suggest&inventoryItemId=' + encodeURIComponent(id);
+
+                $.getJSON(url)
+                    .done(function (res) {
+                        console.log('Suggest', res);
+                        var zoneId = res && (res.zoneId || res.ZoneId || res.suggestedZoneId);
+                        var ok = res && (res.success || res.Success || res.isSucceeded || res.IsSucceeded || zoneId);
+                        var msg = (res && (res.message || res.Message)) || '';
+
+                        if (ok && zoneId) {
+                            var val = String(zoneId);
+                            if ($select.find('option[value="' + val + '"]').length === 0) {
+                                $select.append($('<option></option>').val(val).text('Suggested #' + val));
+                            }
+                            $select.val(val);
+                        } else {
+                            alert(msg || 'پیشنهادی یافت نشد');
+                        }
+                    })
+                    .fail(function (xhr) {
+                        console.error(xhr.status, xhr.responseText);
+                        alert('خطا در Suggest (' + xhr.status + ')');
+                    });
+            });
+        });
+    </script>
+}

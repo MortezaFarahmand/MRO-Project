@@ -21,7 +21,7 @@ namespace PartManagement.Application.Contracts.Inventory.ReceivingInspection
             long? inventoryItemId,
             long storeId,
             long? stockTypeId,
-            string partKeyword);
+            string? partKeyword);
 
         // Wizard
         ReceivingInspectionWizardDto GetWizard(long resultId);

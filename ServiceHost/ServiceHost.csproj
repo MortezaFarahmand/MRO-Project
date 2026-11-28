@@ -5,6 +5,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Areas\Administration\Pages\Part\Inventory\Receipt\**" />
+    <Content Remove="Areas\Administration\Pages\Part\Inventory\Receipt\**" />
+    <EmbeddedResource Remove="Areas\Administration\Pages\Part\Inventory\Receipt\**" />
+    <None Remove="Areas\Administration\Pages\Part\Inventory\Receipt\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AccountManagement.Configuration\AccountManagement.Configuration.csproj" />
     <ProjectReference Include="..\BasicDataManagement.Configuration\BasicDataManagement.Configuration.csproj" />
     <ProjectReference Include="..\FleetManagement.Infrastructure.Configuration\FleetManagement.Infrastructure.Configuration.csproj" />

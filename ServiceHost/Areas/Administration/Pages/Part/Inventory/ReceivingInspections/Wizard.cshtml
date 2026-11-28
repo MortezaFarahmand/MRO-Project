@@ -1,0 +1,236 @@
+﻿@page "{resultId:long}"
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.ReceivingInspections.WizardModel
+@using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg.Enum
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Receiving Inspection Wizard";
+    var w = Model.Wizard;
+}
+
+@if (w == null)
+{
+    <div class="alert alert-danger">Inspection not found.</div>
+}
+else
+{
+    <div class="row">
+        <div class="col-sm-12">
+            <h3 class="page-title pull-left" style="font-size:22px;">
+                Inspection #@w.ResultId
+                <small class="text-muted">Receipt #@w.ReceiptId | Store #@w.StoreId</small>
+            </h3>
+            <p class="pull-right">
+                <a class="btn btn-default btn-lg"
+                   asp-page="/Part/Inventory/Receipts/Index"
+                   asp-area="Administration">Back to Receipts</a>
+            </p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert alert-warning" style="font-size:15px;">@Model.Message</div>
+    }
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title" style="font-size:16px;">Progress</h3>
+                </div>
+                <div class="panel-body" style="font-size:15px;">
+                    <p><strong>Status:</strong> @w.Status</p>
+                    <p><strong>Steps:</strong> @w.CompletedSteps / @w.TotalSteps</p>
+                    @{
+                        var pct = w.TotalSteps == 0
+                        ? 0
+                        : (int)Math.Round(100.0 * w.CompletedSteps / w.TotalSteps);
+                    }
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-info" style="width:@(pct)%">@pct%</div>
+                    </div>
+                    @if (w.IsOverridden)
+                    {
+                        <div class="alert alert-info element-dir-Fa" style="margin-top:10px;">
+                            Override: @w.OverrideReason
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title element-dir-Fa" style="font-size:17px;">چک‌لیست بازرسی</h3>
+                </div>
+                <div class="panel-body">
+                    @foreach (var step in w.Steps.OrderBy(s => s.Index))
+                    {
+                        var isCurrent = step.Index == w.CurrentStepIndex;
+                        var outcomeText = step.Outcome.ToString();
+                        if (string.IsNullOrWhiteSpace(outcomeText) || outcomeText == "0")
+                        {
+                            outcomeText = "Pending";
+                        }
+
+                        <div class="panel @(isCurrent ? "panel-primary" : "panel-default")" style="margin-bottom:14px;">
+                            <div class="panel-body" style="padding:16px 18px;">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div style="font-size:18px;font-weight:700;margin-bottom:8px;direction:ltr;text-align:left;">
+                                            <span class="label label-default">@step.Index</span>
+                                            <span style="margin:0 6px;">@step.Code — @step.Title</span>
+                                            @if (step.IsMandatory)
+                                            {
+                                                <span class="label label-danger">Mandatory</span>
+                                            }
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(step.HelpText))
+                                        {
+                                            var help = step.HelpText.Trim();
+                                            if (help.Length > 1
+                                            && !string.Equals(help, "NO TEXT", StringComparison.OrdinalIgnoreCase)
+                                            && help != "-")
+                                            {
+                                                <div class="alert alert-info element-dir-Fa"
+                                                     style="margin:8px 0 12px;padding:12px 14px;font-size:14px;line-height:1.7;">
+                                                    <strong style="display:block;margin-bottom:4px;">
+                                                        <i class="fa fa-info-circle"></i> راهنما
+                                                    </strong>
+                                                    @help
+                                                </div>
+                                            }
+                                        }
+
+                                        <div style="font-size:15px;">
+                                            <strong>Current:</strong>
+                                            @if (outcomeText == "Passed")
+                                            {
+                                                <span class="label label-success">Passed</span>
+                                            }
+                                            else if (outcomeText == "Failed")
+                                            {
+                                                <span class="label label-danger">Failed</span>
+                                            }
+                                            else if (outcomeText == "NotApplicable")
+                                            {
+                                                <span class="label label-default">N/A</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-warning">Pending</span>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(step.Remark))
+                                            {
+                                                <span class="text-muted"> — @step.Remark</span>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        @if (Model.CanAnswer)
+                                        {
+                                            <form method="post" asp-page-handler="Answer">
+                                                <input type="hidden" name="resultId" value="@w.ResultId" />
+                                                <input type="hidden" name="stepIndex" value="@step.Index" />
+
+                                                <div class="btn-group btn-group-justified" style="margin-bottom:10px;">
+                                                    <div class="btn-group">
+                                                        <button type="submit" name="outcome"
+                                                                value="@((int)CheckOutcome.Passed)"
+                                                                class="btn btn-lg @(outcomeText == "Passed" ? "btn-success" : "btn-default")"
+                                                                style="font-weight:600;">
+                                                            Passed
+                                                        </button>
+                                                    </div>
+                                                    <div class="btn-group">
+                                                        <button type="submit" name="outcome"
+                                                                value="@((int)CheckOutcome.Failed)"
+                                                                class="btn btn-lg @(outcomeText == "Failed" ? "btn-danger" : "btn-default")"
+                                                                style="font-weight:600;">
+                                                            Failed
+                                                        </button>
+                                                    </div>
+                                                    @if (step.AllowNotApplicable)
+                                                    {
+                                                        <div class="btn-group">
+                                                            <button type="submit" name="outcome"
+                                                                    value="@((int)CheckOutcome.NotApplicable)"
+                                                                    class="btn btn-lg @(outcomeText == "NotApplicable" ? "btn-warning" : "btn-default")"
+                                                                    style="font-weight:600;">
+                                                                N/A
+                                                            </button>
+                                                        </div>
+                                                    }
+                                                </div>
+
+                                                <input type="text" name="remark" class="form-control input-lg"
+                                                       placeholder="Remark / توضیح" value="@step.Remark" />
+                                            </form>
+                                            <p class="text-muted" style="font-size:12px;margin-top:6px;">
+                                                با زدن Passed / Failed / N/A ذخیره می‌شود.
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (w.Status == InspectionStatus.InProgress || w.Status == InspectionStatus.NeedsMoreInspection)
+            {
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title" style="font-size:16px;">Finalize</h3>
+                    </div>
+                    <div class="panel-body">
+                        <form method="post" asp-page-handler="Complete" class="form-inline">
+                            <input type="hidden" name="resultId" value="@w.ResultId" />
+                            <div class="form-group">
+                                <select name="finalStatus" class="form-control input-lg" required>
+                                    <option value="@((int)InspectionStatus.Approved)">Approved</option>
+                                    <option value="@((int)InspectionStatus.Rejected)">Rejected</option>
+                                    <option value="@((int)InspectionStatus.NeedsMoreInspection)">Needs More Inspection</option>
+                                </select>
+                            </div>
+                            <div class="form-group m-l-10">
+                                <input name="notes" class="form-control input-lg"
+                                       style="min-width:220px;" placeholder="Notes" />
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg m-l-10"
+                                    onclick="return confirm('نهایی کردن بازرسی؟');">
+                                Complete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @if (w.Status == InspectionStatus.Rejected && !w.IsOverridden)
+            {
+                <div class="panel panel-warning">
+                    <div class="panel-heading">
+                        <h3 class="panel-title" style="font-size:16px;">Admin Override</h3>
+                    </div>
+                    <div class="panel-body">
+                        <form method="post" asp-page-handler="Override">
+                            <input type="hidden" name="resultId" value="@w.ResultId" />
+                            <div class="form-group">
+                                <label class="element-dir-Fa">دلیل Override</label>
+                                <textarea name="reason" class="form-control" rows="2" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning btn-lg"
+                                    onclick="return confirm('Override و اجازه چیدمان؟');">
+                                Override Rejection
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

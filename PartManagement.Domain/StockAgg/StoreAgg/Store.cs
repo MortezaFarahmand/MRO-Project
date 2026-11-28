@@ -146,12 +146,14 @@ namespace PartManagement.Domain.Stock.StoreAgg
             InspectionMode mode,
             int? deadlineHours,
             bool allowOneStep,
-            long? holdZoneId)
+            long? holdZoneId,
+            PutawayEnforcement putawayAfterReceipt)
         {
             if (ReceivingPolicy == null)
-                ReceivingPolicy = new StoreReceivingPolicy(Id, mode, deadlineHours, allowOneStep, holdZoneId);
+                ReceivingPolicy = new StoreReceivingPolicy(Id, mode, deadlineHours, allowOneStep, 
+                    holdZoneId, putawayAfterReceipt);
             else
-                ReceivingPolicy.Update(mode, deadlineHours, allowOneStep, holdZoneId);
+                ReceivingPolicy.Update(mode, deadlineHours, allowOneStep, holdZoneId, PutawayEnforcement.Optional);
         }
 
         public void SetPlacementPolicy(
@@ -172,6 +174,8 @@ namespace PartManagement.Domain.Stock.StoreAgg
             if (PlacementPolicy == null)
                 PlacementPolicy = new StorePlacementPolicy(Id);
         }
+
+        
 
     }
 }

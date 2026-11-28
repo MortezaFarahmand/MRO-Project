@@ -202,7 +202,8 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Stock.Stores
                 InspectionMode = store.ReceivingInspectionMode,
                 InspectionDeadlineHours = store.InspectionDeadlineHours,
                 AllowOneStepReceiveAndInspect = store.AllowOneStepReceiveAndInspect,
-                DefaultReceivingHoldZoneId = store.DefaultReceivingHoldZoneId
+                DefaultReceivingHoldZoneId = store.DefaultReceivingHoldZoneId,
+                PutawayAfterReceipt = store.PutawayAfterReceipt
             };
 
             var placement = new UpdateStorePlacementPolicyCommand

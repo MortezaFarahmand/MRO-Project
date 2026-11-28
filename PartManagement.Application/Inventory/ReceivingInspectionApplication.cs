@@ -1,10 +1,11 @@
 ﻿using _0_Framework.Application;
+using PartManagement.Application.Contracts.Inventory.Receipt;
 using PartManagement.Application.Contracts.Inventory.ReceivingInspection;
 using PartManagement.Application.Contracts.Inventory.ReceivingInspection.Commands;
 using PartManagement.Application.Contracts.Inventory.ReceivingInspection.DTOs;
 using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg;
+using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg.Enum;
 using PartManagement.Domain.Stock.StoreAgg;
-
 
 namespace PartManagement.Application.Inventory
 {
@@ -13,15 +14,18 @@ namespace PartManagement.Application.Inventory
         private readonly IReceivingInspectionItemRepository _itemRepository;
         private readonly IReceivingInspectionResultRepository _resultRepository;
         private readonly IStoreRepository _storeRepository;
+        private readonly IReceiptPostInspectionService _postInspection;
 
         public ReceivingInspectionApplication(
             IReceivingInspectionItemRepository itemRepository,
             IReceivingInspectionResultRepository resultRepository,
-            IStoreRepository storeRepository)
+            IStoreRepository storeRepository,
+            IReceiptPostInspectionService postInspection)
         {
             _itemRepository = itemRepository;
             _resultRepository = resultRepository;
             _storeRepository = storeRepository;
+            _postInspection = postInspection;
         }
 
         // ==================== Checklist CRUD ====================
@@ -38,6 +42,9 @@ namespace PartManagement.Application.Inventory
             var exists = _itemRepository.Exists(x => x.Code == command.Code.Trim());
             if (exists)
                 return result.Failed("کد تکراری است.");
+
+            if (command.IsMandatory && command.AllowNotApplicable)
+                return result.Failed("آیتم اجباری نمی‌تواند Allow N/A داشته باشد.");
 
             var entity = new ReceivingInspectionItem(
                 command.Code,
@@ -61,6 +68,9 @@ namespace PartManagement.Application.Inventory
             var entity = _itemRepository.Get(command.Id);
             if (entity == null)
                 return result.Failed("یافت نشد.");
+
+            if (command.IsMandatory && command.AllowNotApplicable)
+                return result.Failed("آیتم اجباری نمی‌تواند Allow N/A داشته باشد.");
 
             entity.Edit(
                 command.Title,
@@ -135,13 +145,19 @@ namespace PartManagement.Application.Inventory
             if (store == null)
                 return result.Failed("انبار یافت نشد.");
 
-            // اگر متد را روی Store گذاشته‌اید:
-            // store.EnsureDefaultPolicies();
             var policy = store.ReceivingPolicy;
             if (policy == null || !policy.RequiresInspection)
                 return result.Succeeded("بازرسی برای این انبار لازم نیست.");
 
-            var items = _itemRepository.GetActiveOrdered(stockTypeId, partKeyword);
+            // جلوگیری از تکرار برای همان خط
+            if (receiptLineId.HasValue)
+            {
+                var existing = _resultRepository.GetByReceiptLine(receiptId, receiptLineId.Value);
+                if (existing != null)
+                    return result.Succeeded("بازرسی این خط از قبل وجود دارد.");
+            }
+
+            var items = _itemRepository.GetActiveOrdered(null, null);
             if (items == null || items.Count == 0)
                 return result.Failed("چک‌لیست فعالی برای بازرسی تعریف نشده است.");
 
@@ -154,8 +170,6 @@ namespace PartManagement.Application.Inventory
                 policy.InspectionDeadlineHours);
 
             _resultRepository.Create(entity);
-
-
             _resultRepository.SaveChanges();
             return result.Succeeded("بازرسی ورود ایجاد شد.");
         }
@@ -274,10 +288,14 @@ namespace PartManagement.Application.Inventory
                     command.Notes,
                     mandatoryIds);
 
-                // همگام‌سازی وضعیت روی موجودی (اگر Repository را تزریق کرده‌اید)
-                // ApplyToInventory(entity);
-
                 _resultRepository.SaveChanges();
+
+                // همگام‌سازی با سند ورود / موجودی
+                var post = ApplyPostInspection(entity);
+                if (!post.IsSucceeded)
+                    return result.Failed(
+                        "بازرسی ذخیره شد؛ اما همگام‌سازی ورود/موجودی ناموفق بود: " + post.Message);
+
                 return result.Succeeded("بازرسی نهایی شد.");
             }
             catch (Exception ex)
@@ -295,8 +313,14 @@ namespace PartManagement.Application.Inventory
             try
             {
                 entity.OverrideRejection(command.AuthorizedUserId, command.Reason);
-                // ApplyToInventory(entity);
                 _resultRepository.SaveChanges();
+
+                // Override = اجازه چیدمان / پذیرش ورود
+                var post = _postInspection.OnInspectionApproved(entity.Id);
+                if (!post.IsSucceeded)
+                    return result.Failed(
+                        "Override ذخیره شد؛ اما همگام‌سازی ورود/موجودی ناموفق بود: " + post.Message);
+
                 return result.Succeeded("Override انجام شد؛ چیدمان مجاز است.");
             }
             catch (Exception ex)
@@ -317,6 +341,21 @@ namespace PartManagement.Application.Inventory
             return _resultRepository.GetByReceipt(receiptId)
                 .Select(MapResult)
                 .ToList();
+        }
+
+        // ==================== Post-inspection ====================
+
+        private OperationResult ApplyPostInspection(ReceivingInspectionResult entity)
+        {
+            // Approved یا Override → پذیرش خط + موجودی
+            if (entity.Status == InspectionStatus.Approved || entity.IsOverridden)
+                return _postInspection.OnInspectionApproved(entity.Id);
+
+            if (entity.Status == InspectionStatus.Rejected)
+                return _postInspection.OnInspectionRejected(entity.Id);
+
+            // NeedsMoreInspection و سایر: فقط ذخیره بازرسی، بدون تغییر Receipt/موجودی
+            return new OperationResult().Succeeded();
         }
 
         // ==================== Mappers ====================

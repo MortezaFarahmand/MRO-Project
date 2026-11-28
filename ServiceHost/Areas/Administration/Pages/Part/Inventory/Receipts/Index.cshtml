@@ -1,0 +1,183 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.Receipts.IndexModel
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Receiving / Receipts";
+    var flash = Model.Message ?? TempData["Message"] as string;
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+        <p class="pull-right">
+            <a class="btn btn-success btn-lg" href="#showmodal=@Url.Page("./Index", "Create")">
+                New Receipt
+            </a>
+        </p>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible element-dir-Fa">
+        <button type="button" class="close" data-dismiss="alert">×</button>
+        @Model.Message
+    </div>
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Search</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline" novalidate>
+                    <input class="form-control" asp-for="SearchModel.Number" placeholder="Receipt No." />
+                    @if (Model.IsSystemAdmin)
+                    {
+                        <select class="form-control" asp-for="SearchModel.OrganizationId" asp-items="Model.Organizations">
+                            <option value="">— Organization —</option>
+                        </select>
+                    }
+                    <select class="form-control" asp-for="SearchModel.StoreId" asp-items="Model.Stores">
+                        <option value="">— Store —</option>
+                    </select>
+                    <select class="form-control" asp-for="SearchModel.Status">
+                        <option value="">— Status —</option>
+                        <option value="1">Draft</option>
+                        <option value="2">InInspection</option>
+                        <option value="3">PartiallyCompleted</option>
+                        <option value="4">Completed</option>
+                        <option value="5">Cancelled</option>
+                    </select>
+                    <button type="submit" class="btn btn-success m-l-10">Search</button>
+                    <a class="btn btn-primary m-l-10" asp-page="./Index">View All</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Receipts (@Model.Receipts.Count)</h3>
+            </div>
+            <div class="panel-body">
+                <table id="datatable" class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Number</th>
+                            <th>Store</th>
+                            <th>Supplier</th>
+                            <th>Status</th>
+                            <th>Inspection</th>
+                            <th>Received Date</th>
+                            <th>Lines</th>
+                            <th>Operation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Receipts)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.Number</td>
+                                <td>@(string.IsNullOrWhiteSpace(item.StoreName) 
+                                    ? item.StoreId.ToString() : item.StoreName)</td>
+                                <td>@item.SupplierName</td>
+                                <td>@item.Status</td>
+                                <td>
+                                @{
+                                        var insp = item.InspectionStatus ?? "—";
+                                        var badgeClass =
+                                        insp == "Approved" || insp == "Overridden" ? "label label-success" :
+                                        insp == "Rejected" ? "label label-danger" :
+                                        insp == "InProgress" || insp == "Pending" || insp == "NeedsMoreInspection" ? "label label-warning" :
+                                        "label label-default";
+                                    }
+                                    <span class="@badgeClass">@insp</span>
+                                    @if (item.HasRejectedLine)
+                                    {
+                                        <span class="label label-danger" style="margin-right:4px;">Line Rejected</span>
+                                    }
+                                </td>
+                                <td>@item.ReceivedAt?.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@(item.Lines?.Count ?? 0)</td>
+                                <td style="white-space:nowrap;">
+                                    @if (item.Status == "Draft" || item.Status == "InInspection")
+                                    {
+                                        <a class="btn btn-info btn-xs"
+                                           asp-page="./Index" asp-page-handler="StartInspection"
+                                           asp-route-id="@item.Id"
+                                           onclick="return confirm('شروع بازرسی برای تمام خطوط؟');">
+                                            Start Inspection
+                                        </a>
+                                        <a class="btn btn-warning btn-xs"
+                                           href="#showmodal=@Url.Page("./Index", "Edit", new { id = item.Id })">
+                                            Edit
+                                        </a>
+                                    }
+
+                                    @{
+                                        var inspBtn = item.Status == "InInspection" 
+                                            || !string.IsNullOrEmpty(item.OpenInspectionResultId?.ToString())
+                                        ? "btn btn-warning btn-xs"
+                                        : "btn btn-default btn-xs";
+                                    }
+                                    <a class="@inspBtn"
+                                       asp-page="./Index"
+                                       asp-page-handler="Inspections"
+                                       asp-route-id="@item.Id"
+                                       title="باز کردن اولین بازرسی باز">
+                                        Inspections
+                                    </a>
+                                    
+                                    @if (item.OpenInspectionResultId.HasValue)
+                                    {
+                                        <a class="btn btn-primary btn-xs"
+                                           asp-page="/Part/Inventory/ReceivingInspections/Wizard"
+                                           asp-area="Administration"
+                                           asp-route-resultId="@item.OpenInspectionResultId">
+                                            Open Wizard
+                                        </a>
+                                    }
+
+                                    @if (item.Status != "Cancelled")
+                                    {
+                                        <a class="btn btn-danger btn-xs"
+                                           asp-page="./Index" asp-page-handler="Cancel"
+                                           asp-route-id="@item.Id"
+                                           onclick="return confirm('لغو این سند؟');">
+                                            Cancel
+                                        </a>
+                                    }
+
+                                    @if (item.HasRejectedLine)
+                                    {
+                                        <span class="label label-danger">Rejected</span>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/AdminTheme/assets/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/AdminTheme/assets/datatables/dataTables.bootstrap.js"></script>
+    <script>
+        $(function () {
+            $('#datatable').DataTable({
+                pageLength: 25,
+                searching: false,
+                lengthMenu: [10, 25, 50, 100]
+            });
+        });
+    </script>
+}

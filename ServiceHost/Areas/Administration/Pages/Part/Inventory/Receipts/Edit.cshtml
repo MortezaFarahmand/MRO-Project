@@ -1,0 +1,50 @@
+﻿@model PartManagement.Application.Contracts.Inventory.Receipt.Commands.EditReceiptCommand
+
+<form method="post"
+      data-ajax="true"
+      data-action="Refresh"
+      asp-page="./Index"
+      asp-page-handler="Edit"
+      novalidate>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">×</button>
+        <h4 class="modal-title">Edit Receipt</h4>
+    </div>
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label>Number</label>
+                <input asp-for="Number" class="form-control" />
+                @* اگر فقط SystemAdmin بتواند Number را عوض کند، disabled + hidden بگذار *@
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Store</label>
+                <select asp-for="StoreId" class="form-control" asp-items="Model.Stores" required>
+                    <option value="">— Select —</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label>Supplier</label>
+                <input asp-for="SupplierName" class="form-control" />
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Reference Doc</label>
+                <input asp-for="ReferenceDoc" class="form-control" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Note</label>
+            <input asp-for="Note" class="form-control" />
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-success">Save</button>
+    </div>
+</form>

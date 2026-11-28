@@ -13,6 +13,8 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
 
             builder.Property(x => x.Notes).HasMaxLength(2000);
             builder.Property(x => x.OverrideReason).HasMaxLength(1000);
+            builder.Property(x => x.Notes).HasMaxLength(2000).IsRequired(false);
+            builder.Property(x => x.OverrideReason).HasMaxLength(1000).IsRequired(false);
 
             // فقط از روی پراپرتی عمومی Checks
             builder.HasMany(x => x.Checks)
