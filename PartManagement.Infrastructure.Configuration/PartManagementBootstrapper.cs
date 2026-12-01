@@ -13,17 +13,20 @@ using PartManagement.Application;
 using PartManagement.Application.Basic_data;
 using PartManagement.Application.Contracts.Basic_data.EquipmentType;
 using PartManagement.Application.Contracts.Inventory.InventoryItem;
+using PartManagement.Application.Contracts.Inventory.Issue;
 using PartManagement.Application.Contracts.Inventory.Putaway;
 using PartManagement.Application.Contracts.Inventory.Receipt;
 using PartManagement.Application.Contracts.Inventory.ReceivingInspection;
+using PartManagement.Application.Contracts.Inventory.Return;
 using PartManagement.Application.Contracts.Inventory.StockMovement;
+using PartManagement.Application.Contracts.Inventory.Transfer;
 using PartManagement.Application.Contracts.Part;
-using PartManagement.Application.Contracts.Stock;
 using PartManagement.Application.Contracts.Stock.Putaway;
 using PartManagement.Application.Contracts.Stock.StockType;
 using PartManagement.Application.Contracts.Stock.Store;
 using PartManagement.Application.Contracts.Stock.StoreZone;
 using PartManagement.Application.Inventory;
+using PartManagement.Application.Inventory.Services;
 using PartManagement.Application.Part;
 using PartManagement.Application.Stock;
 using PartManagement.Application.Stock.Services;
@@ -35,6 +38,7 @@ using PartManagement.Domain.InventoryAgg.PutawayAgg;
 using PartManagement.Domain.InventoryAgg.ReceiptAgg;
 using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg;
+using PartManagement.Domain.InventoryAgg.TransferAgg;
 using PartManagement.Domain.PartAgg;
 using PartManagement.Domain.Stock.StockTypeAgg;
 using PartManagement.Domain.Stock.StoreAgg;
@@ -85,8 +89,15 @@ namespace PartManagement.Configuration
 
             services.AddTransient<IPutawayApplication, PutawayApplication>();
             services.AddTransient<IPutawayRepository, PutawayRepository>();
-
             services.AddTransient<IPutawayService, PutawayService>();
+
+            services.AddTransient<IIssueApplication, IssueApplication>();
+            services.AddTransient<IInventoryIssueGuard, InventoryIssueGuard>();
+
+            //services.AddTransient<IStockTransferRepository, StockTransferRepository>();
+            services.AddTransient<IStockTransferApplication, StockTransferApplication>();
+
+            services.AddTransient<IReturnToStockApplication, ReturnToStockApplication>();
 
             services.AddTransient<IOrganizationQuery, OrganizationQuery>();
 

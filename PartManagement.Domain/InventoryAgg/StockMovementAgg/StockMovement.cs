@@ -1,4 +1,5 @@
 ﻿using _0_Framework.Domain;
+using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg.Enums;
 using PartManagement.Domain.PartAgg;
 
@@ -115,6 +116,8 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
             string batchNumber,
             long? inventoryItemId,
             long? organizationId,
+            long? relatedDocumentId, 
+            string? relatedDocumentType,
             string note,
             long createdBy)
         {
@@ -135,6 +138,8 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
                 BatchNumber = batchNumber?.Trim().ToUpperInvariant(),
                 InventoryItemId = inventoryItemId,
                 OrganizationId = organizationId,
+                RelatedDocumentId = relatedDocumentId,
+                RelatedDocumentType = relatedDocumentType,
                 Note = note,
                 MovementDate = DateTime.UtcNow,
                 CreatedBy = createdBy
@@ -183,6 +188,41 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
         {
             if (quantity <= 0)
                 throw new DomainException("تعداد باید بزرگ‌تر از صفر باشد");
+        }
+
+        public static StockMovement CreateReturnToStock(
+            string movementNumber, 
+            long partId, 
+            long v1, 
+            decimal quantity, 
+            string v2, 
+            string v3, 
+            long id, 
+            long? ownerOrganizationId, 
+            long? relatedDocumentId, 
+            string relatedDocumentType, 
+            string v4, 
+            long v5)
+        {
+            ValidateQuantity(quantity);
+
+            return new StockMovement
+            {
+                MovementNumber = movementNumber,
+                MovementType = StockMovementType.ReturnToStock,
+                PartId = partId,
+                FromStoreId = v1,
+                Quantity = quantity,
+                SerialNumber = v2,
+                BatchNumber = v3,
+                InventoryItemId = id,
+                OrganizationId = ownerOrganizationId,
+                RelatedDocumentId = relatedDocumentId,
+                RelatedDocumentType = relatedDocumentType,
+                Note = v4,
+                MovementDate = DateTime.UtcNow,
+                CreatedBy = v5
+            };
         }
     }
 }

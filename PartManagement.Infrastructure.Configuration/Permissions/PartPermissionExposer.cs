@@ -35,6 +35,12 @@ namespace PartManagement.Configuration.Permissions
                          new PermissionDto(PartPermissions.CreateEquipmentType, "CreateEquipmentTypes"),
                          new PermissionDto(PartPermissions.EditEquipmentType, "EditEquipmentTypes")
                      }
+                },
+                {
+                    "InventoryItem", new List<PermissionDto>
+                     {
+                         new PermissionDto(PartPermissions.IssueOverridePendingPutaway, "IssueOverridePendingPutaway")
+                     }
                 }
 
             };

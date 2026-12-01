@@ -87,6 +87,9 @@ namespace ServiceHost
 
                     options.AddPolicy("part", builder =>
                    builder.RequireRole(new List<string> { Roles.Administrator, Roles.SystemUser }));
+
+                    options.AddPolicy("inventory", builder =>
+                   builder.RequireRole(new List<string> { Roles.Administrator, Roles.SystemUser }));
                 });
 
             services.AddRazorPages()

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace PartManagement.Application.Contracts.Inventory.InventoryItem.DTOs
 {
     public class InventoryItemDto
@@ -21,5 +16,10 @@ namespace PartManagement.Application.Contracts.Inventory.InventoryItem.DTOs
         public DateTime? ExpireDate { get; set; }
         public DateTime? InstallDate { get; set; }
         public string Note { get; set; }
+        public bool NeedsPutaway { get; set; }
+        public string? LotNumber { get; set; }
+        public long? ZoneId { get; set; }
+        public long? CurrentZoneId { get; set; }
+        public long? OwnerOrganizationId { get; set; }
     }
 }

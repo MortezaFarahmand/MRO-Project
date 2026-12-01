@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PartManagement.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d05a357e59c7f83b62c97b674c4dda585f89da23")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9d2450c1c9f744770079e2b3073a1f56b1054e48")]
 [assembly: System.Reflection.AssemblyProductAttribute("PartManagement.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PartManagement.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

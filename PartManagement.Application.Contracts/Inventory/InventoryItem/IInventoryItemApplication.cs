@@ -2,6 +2,7 @@
 using PartManagement.Application.Contracts.Inventory.InventoryItem.Commands;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.DTOs;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.Queries;
+using PartManagement.Application.Contracts.Inventory.Return.Commands;
 
 namespace PartManagement.Application.Contracts.Inventory.InventoryItem
 {

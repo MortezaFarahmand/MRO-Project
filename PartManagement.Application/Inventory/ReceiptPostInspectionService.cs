@@ -104,26 +104,54 @@ namespace PartManagement.Application.Inventory
                     expireDate: null,
                     _authHelper.CurrentAccountId());
 
-                // صف Putaway طبق سیاست انبار
-                if (putawayEnforcement != PutawayEnforcement.Off)
-                    item.MarkNeedsPutaway(true);
+                    // صف Putaway طبق سیاست انبار
+                    if (putawayEnforcement != PutawayEnforcement.Off)
+                        item.MarkNeedsPutaway(true);
 
-                // در صورت وجود Hold Zone می‌توانی همان‌جا Zone اولیه را Hold بگذاری:
-                //if (holdZoneId.HasValue)
-                //    item.MoveToZone(holdZoneId); // یا متد Domain معادل — بدون پاک کردن NeedsPutaway
+                    // در صورت وجود Hold Zone می‌توانی همان‌جا Zone اولیه را Hold بگذاری:
+                    //if (holdZoneId.HasValue)
+                    //    item.MoveToZone(holdZoneId); // یا متد Domain معادل — بدون پاک کردن NeedsPutaway
 
-                _inventoryItemRepository.Create(item);
-                _inventoryItemRepository.SaveChanges();
-                inventoryItemId = item.Id;
+                    _inventoryItemRepository.Create(item);
+                    _inventoryItemRepository.SaveChanges();
+                    inventoryItemId = item.Id;
                 }
                 catch (DbUpdateException ex)
                 {
                     return result.Failed("ثبت موجودی ناموفق: PartId یا محدودیت دیتابیس. " + ex.InnerException?.Message);
                 }
             }
+            // ---- Batch / lot (غیرسریال) ----
+            else if (inventoryItemId == null
+                     && string.IsNullOrWhiteSpace(line.SerialNumber)
+                     && (!string.IsNullOrWhiteSpace(line.BatchNumber) || qty > 0))
+            {
+                try
+                {
+                    var item = InventoryItem.CreateBatch(
+                    line.PartId,
+                    line.BatchNumber ?? string.Empty,
+                    qty > 0 ? qty : 1,
+                    receipt.StoreId,
+                    receipt.OrganizationId,
+                    manufactureDate: null,
+                    expireDate: null,
+                    _authHelper.CurrentAccountId());
 
-            // ---- پذیرش خط ----
-            var allowOver = _authHelper.CurrentAccountIsAdmin()
+                    if (putawayEnforcement != PutawayEnforcement.Off)
+                        item.MarkNeedsPutaway(true);
+
+                    _inventoryItemRepository.Create(item);
+                    _inventoryItemRepository.SaveChanges();
+                    inventoryItemId = item.Id;
+                }
+                catch (DbUpdateException ex)
+                {
+                    return result.Failed("ثبت موجودی ناموفق: PartId یا محدودیت دیتابیس. " + ex.InnerException?.Message);
+                }
+            }
+                // ---- پذیرش خط ----
+                var allowOver = _authHelper.CurrentAccountIsAdmin()
                             || _authHelper.CurrentAccountIsOrganizationAdmin();
 
             try

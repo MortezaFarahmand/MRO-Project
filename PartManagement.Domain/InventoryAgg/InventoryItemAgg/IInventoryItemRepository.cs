@@ -12,5 +12,7 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
         bool ExistsSerialNumber(string serialNumber);
         List<InventoryItem> GetPendingPutaway(long? storeId, long? organizationId);
         InventoryItem GetWithPart(long inventoryItemId);
+        List<InventoryItem>? GetIssuable(long? storeId, long? orgId);
+        List<InventoryItem> GetReturnable(long? storeId);
     }
 }

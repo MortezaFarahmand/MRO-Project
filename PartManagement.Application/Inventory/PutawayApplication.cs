@@ -1,4 +1,5 @@
 ﻿using _0_Framework.Application;
+using BasicDataManagement.Infrastructure.EFCore.Repository.DocumentSequence;
 using PartManagement.Application.Contracts.Inventory.Putaway;
 using PartManagement.Application.Contracts.Inventory.Putaway.Commands;
 using PartManagement.Application.Contracts.Inventory.Putaway.DTOs;
@@ -18,6 +19,7 @@ public class PutawayApplication : IPutawayApplication
     private readonly IStoreZoneRepository _zoneRepository;
     private readonly IPutawayService _putawayService;
     private readonly IAuthHelper _authHelper;
+    private readonly IDocumentNumberGenerator _documentNumberGenerator;
 
     public PutawayApplication(
         IPutawayRepository putawayRepository,
@@ -25,7 +27,8 @@ public class PutawayApplication : IPutawayApplication
         IStockMovementRepository movementRepository,
         IStoreZoneRepository zoneRepository,
         IPutawayService putawayService,
-        IAuthHelper authHelper)
+        IAuthHelper authHelper,
+        IDocumentNumberGenerator documentNumberGenerator)
     {
         _putawayRepository = putawayRepository;
         _itemRepository = itemRepository;
@@ -33,6 +36,7 @@ public class PutawayApplication : IPutawayApplication
         _zoneRepository = zoneRepository;
         _putawayService = putawayService;
         _authHelper = authHelper;
+        _documentNumberGenerator = documentNumberGenerator;
     }
 
 
@@ -65,10 +69,12 @@ public class PutawayApplication : IPutawayApplication
         if (command.Lines == null || !command.Lines.Any())
             return result.Failed("حداقل یک خط لازم است.");
 
+        var movementNumber = _documentNumberGenerator.Next("PA");
+
         try
         {
             var putaway = Putaway.Create(
-                number: null,
+                number: movementNumber,
                 organizationId: orgId,
                 storeId: command.StoreId,
                 userId: userId,

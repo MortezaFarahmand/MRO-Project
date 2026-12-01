@@ -49,7 +49,9 @@ namespace PartManagement.Infrastructure.EFCore.Repository
             string batchNumber,
             InventoryStatus? status)
         {
-            var query = _context.InventoryItems.AsQueryable();
+            var query = _context.InventoryItems
+                .Include(x => x.Part)
+                .AsQueryable();
 
             if (partId.HasValue)
                 query = query.Where(x => x.PartId == partId.Value);
@@ -90,8 +92,44 @@ namespace PartManagement.Infrastructure.EFCore.Repository
         {
             return _context.InventoryItems
         .Include(x => x.Part)
-            .ThenInclude(p => p.Applicabilities) 
+            .ThenInclude(p => p.Applicabilities)
         .FirstOrDefault(x => x.Id == inventoryItemId);
         }
+
+        public List<InventoryItem> GetIssuable(long? storeId, long? organizationId)
+        {
+            var q = _context.InventoryItems
+                .Include(x => x.Part)
+                .Where(x => x.Status == InventoryStatus.InStock);
+
+            if (storeId.HasValue)
+                q = q.Where(x => x.StoreId == storeId.Value);
+
+            if (organizationId.HasValue)
+                q = q.Where(x => x.OwnerOrganizationId == organizationId.Value);
+
+            return q.OrderByDescending(x => x.Id).Take(200).ToList();
+        }
+
+        public List<InventoryItem> GetReturnable(long? storeId)
+        {
+            var statuses = new[]
+            {
+                InventoryStatus.Issued,
+                InventoryStatus.Installed,
+                InventoryStatus.OutForRepair,
+                InventoryStatus.Allocated
+            };
+
+            var q = _context.InventoryItems
+                .Include(x => x.Part)
+                .Where(x => statuses.Contains(x.Status));
+
+            if (storeId.HasValue)
+                q = q.Where(x => x.StoreId == storeId.Value);
+
+            return q.OrderByDescending(x => x.Id).Take(200).ToList();
+        }
+
     }
 }

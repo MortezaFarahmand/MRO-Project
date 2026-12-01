@@ -25,5 +25,8 @@
         public const long SearchEquipmentType = 231;
         public const long CreateEquipmentType = 232;
         public const long EditEquipmentType = 233;
+
+        //Inventory
+        public const long IssueOverridePendingPutaway = 1001;
     }
 }

@@ -1,6 +1,7 @@
 ﻿using _0_Framework.Domain;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg.Enum;
 using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg.Enum;
+using PartManagement.Domain.InventoryAgg.StockMovementAgg.Enums;
 using PartManagement.Domain.PartAgg;
 
 namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
@@ -117,12 +118,35 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
             CyclesAtInstall = cycles;
         }
 
-        public void ReturnToStock(long storeId)
+        public void ReturnToStock(decimal quantity, long? toStoreId = null)
         {
-            AircraftId = null;
-            StoreId = storeId;
+            if (quantity <= 0)
+                throw new DomainException("مقدار برگشت باید بزرگ‌تر از صفر باشد.");
+
+            var allowed =
+                Status == InventoryStatus.Issued
+                || Status == InventoryStatus.Installed
+                || Status == InventoryStatus.OutForRepair
+                || Status == InventoryStatus.Allocated;
+
+            if (!allowed)
+                throw new DomainException("وضعیت فعلی قابل برگشت به انبار نیست.");
+
+            if (!string.IsNullOrWhiteSpace(SerialNumber))
+            {
+                Quantity = 1;
+                Status = InventoryStatus.InStock;
+                AircraftId = null;
+                if (toStoreId.HasValue)
+                    StoreId = toStoreId;
+                // برگشت معمولاً دوباره ممکن است نیاز به Putaway داشته باشد — Application تصمیم می‌گیرد
+                return;
+            }
+
+            Quantity = (Quantity ?? 0) + quantity;
             Status = InventoryStatus.InStock;
-            InstallDate = null;
+            if (toStoreId.HasValue)
+                StoreId = toStoreId;
         }
 
         public void SendForRepair()
@@ -168,5 +192,63 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
             CurrentZoneId = toZoneId;
             NeedsPutaway = false;
         }
+
+        public void Issue(decimal quantity, IssuePurpose purpose = IssuePurpose.General)
+        {
+            if (quantity <= 0)
+                throw new DomainException("مقدار خروج باید بزرگ‌تر از صفر باشد.");
+
+            if (Status != InventoryStatus.InStock && Status != InventoryStatus.Allocated)
+                throw new DomainException("وضعیت فعلی اجازه خروج نمی‌دهد.");
+
+            if (!string.IsNullOrWhiteSpace(SerialNumber))
+            {
+                Quantity = 0;
+                Status = MapIssueStatus(purpose);
+                return;
+            }
+
+            var onHand = Quantity ?? 0;
+            if (quantity > onHand)
+                throw new DomainException($"موجودی کافی نیست. موجود: {onHand}");
+
+            Quantity = onHand - quantity;
+            if (Quantity <= 0)
+            {
+                Quantity = 0;
+                Status = MapIssueStatus(purpose);
+            }
+            // اگر بخشی از Batch خارج شد و باقی ماند → Status همان InStock
+        }
+
+        private static InventoryStatus MapIssueStatus(IssuePurpose purpose) =>
+            purpose switch
+            {
+                IssuePurpose.InstallOnAircraft => InventoryStatus.Installed,
+                IssuePurpose.SendToShop => InventoryStatus.OutForRepair,
+                IssuePurpose.WorkOrder => InventoryStatus.Allocated, // یا Issued
+                _ => InventoryStatus.Issued
+            };
+
+
+        public void MarkInTransit(long? toStoreId = null)
+        {
+            if (Status != InventoryStatus.InStock && Status != InventoryStatus.Allocated)
+                throw new DomainException("وضعیت برای انتقال مناسب نیست.");
+            Status = InventoryStatus.InTransit;
+        }
+
+        public void ReceiveFromTransfer(long toStoreId, bool needsPutaway)
+        {
+            if (Status != InventoryStatus.InTransit)
+                throw new DomainException("قلم در وضعیت InTransit نیست.");
+
+            StoreId = toStoreId;
+            Status = InventoryStatus.InStock;
+            ZoneId = null;
+            if (needsPutaway)
+                MarkNeedsPutaway(true);
+        }
+
     }
 }

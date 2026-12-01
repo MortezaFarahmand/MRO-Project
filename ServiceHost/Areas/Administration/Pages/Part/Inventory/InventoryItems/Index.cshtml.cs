@@ -5,6 +5,7 @@ using PartManagement.Application.Contracts.Inventory.InventoryItem;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.Commands;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.DTOs;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.Queries;
+using PartManagement.Application.Contracts.Inventory.Return.Commands;
 using PartManagement.Application.Contracts.Part;
 using PartManagement.Application.Contracts.Part.Queries;
 using PartManagement.Application.Contracts.Stock.Store;
@@ -100,7 +101,7 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Inventory.InventoryItems
 
         public IActionResult OnGetReturnToStock(long id, long storeId)
         {
-            var result = _application.ReturnToStock(new ReturnToStockCommand { Id = id, StoreId = storeId });
+            var result = _application.ReturnToStock(new ReturnToStockCommand { InventoryItemId = id, StoreId = storeId });
             Message = result.Message;
             return RedirectToPage("./Index");
         }

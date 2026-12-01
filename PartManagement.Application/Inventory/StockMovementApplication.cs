@@ -139,6 +139,8 @@ namespace PartManagement.Application.Inventory
                 command.BatchNumber,
                 command.InventoryItemId,
                 command.OrganizationId,
+                command.RelatedDocumentId,
+                command.RelatedDocumentType,
                 command.Note,
                 _authHelper.CurrentAccountId());
 

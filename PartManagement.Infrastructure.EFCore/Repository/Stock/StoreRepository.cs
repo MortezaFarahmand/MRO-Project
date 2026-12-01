@@ -27,6 +27,7 @@ namespace PartManagement.Infrastructure.EFCore.Repository.Stock
                 .Include(s => s.StoreStockTypes)
                 .Include(s => s.DefaultStockType)
                 .Include(s => s.ReceivingPolicy)
+                .Include(s => s.PlacementPolicy)
                 .FirstOrDefault(x => x.Id == id);
         }
 
