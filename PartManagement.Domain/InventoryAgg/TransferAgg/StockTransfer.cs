@@ -35,7 +35,7 @@ namespace PartManagement.Domain.InventoryAgg.TransferAgg
                 FromStoreId = fromStoreId,
                 ToStoreId = toStoreId,
                 Status = StockTransferStatus.Draft,
-                Note = note,
+                Note = note ?? string.Empty
                 // CreatedBy / CreationDate طبق EntityBase
             };
         }

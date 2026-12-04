@@ -36,7 +36,11 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
         public long? CurrentZoneId { get; private set; }
 
         public void SetInspectionStatus(InspectionStatus status) => InspectionStatus = status;
-        public void MoveToZone(long? zoneId) => CurrentZoneId = zoneId;
+        public void MoveToZone(long? zoneId)
+        {
+            ZoneId = zoneId;
+            CurrentZoneId = zoneId;
+        }
 
 
         public Part Part { get; private set; }
@@ -250,5 +254,120 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
                 MarkNeedsPutaway(true);
         }
 
+        public void AdjustQuantity(decimal newQuantity)
+        {
+            if (newQuantity < 0)
+                throw new DomainException("مقدار نمی‌تواند منفی باشد.");
+
+            if (!string.IsNullOrWhiteSpace(SerialNumber))
+            {
+                // سریال: یا هست (1) یا نیست (0 / وضعیت)
+                if (newQuantity > 1)
+                    throw new DomainException("سریال حداکثر مقدار 1 دارد.");
+                Quantity = newQuantity;
+                if (newQuantity == 0)
+                    Status = InventoryStatus.Unknown; // یا Scrapped طبق سیاست
+                else
+                    Status = InventoryStatus.InStock;
+                return;
+            }
+
+            Quantity = newQuantity;
+            if (Quantity <= 0)
+            {
+                Quantity = 0;
+                Status = InventoryStatus.Unknown;
+            }
+            else if (Status != InventoryStatus.InStock)
+                Status = InventoryStatus.InStock;
+        }
+
+        public void Scrap(decimal quantity)
+        {
+            if (Status == InventoryStatus.Scrapped)
+                throw new DomainException("این قلم قبلاً اسقاط شده است.");
+
+            if (quantity <= 0)
+                throw new DomainException("مقدار اسقاط باید بزرگ‌تر از صفر باشد.");
+
+            if (!string.IsNullOrWhiteSpace(SerialNumber))
+            {
+                Quantity = 0;
+                Status = InventoryStatus.Scrapped;
+                NeedsPutaway = false;
+                ZoneId = null;
+                return;
+            }
+
+            var onHand = Quantity ?? 0;
+            if (quantity > onHand)
+                throw new DomainException($"مقدار اسقاط از موجودی بیشتر است. موجود: {onHand}");
+
+            Quantity = onHand - quantity;
+            if (Quantity <= 0)
+            {
+                Quantity = 0;
+                Status = InventoryStatus.Scrapped;
+                NeedsPutaway = false;
+                ZoneId = null;
+            }
+        }
+
+        public void MoveToQuarantine()
+        {
+            if (Status == InventoryStatus.Scrapped)
+                throw new DomainException("قلم اسقاط‌شده قابل قرنطینه نیست.");
+            if (Status == InventoryStatus.Quarantined)
+                throw new DomainException("قلم هم‌اکنون در قرنطینه است.");
+
+            Status = InventoryStatus.Quarantined;
+        }
+
+        public void ReleaseFromQuarantine()
+        {
+            if (Status != InventoryStatus.Quarantined)
+                throw new DomainException("قلم در وضعیت قرنطینه نیست.");
+
+            Status = InventoryStatus.InStock;
+        }
+
+        public void Allocate(decimal quantity)
+        {
+            if (Status != InventoryStatus.InStock)
+                throw new DomainException("فقط موجودی InStock قابل رزرو است.");
+
+            if (NeedsPutaway)
+                throw new DomainException("قلم منتظر Putaway است و قابل رزرو نیست.");
+
+            if (quantity <= 0)
+                throw new DomainException("مقدار رزرو باید بزرگ‌تر از صفر باشد.");
+
+            if (!string.IsNullOrWhiteSpace(SerialNumber))
+            {
+                Status = InventoryStatus.Allocated;
+                return;
+            }
+
+            var onHand = Quantity ?? 0;
+            if (quantity > onHand)
+                throw new Exception($"مقدار رزرو از موجودی بیشتر است. موجود: {onHand}");
+
+            // برای Batch: کل قلم یا بخشی — در فاز ۱ کل قلم را Allocated می‌کنیم
+            // اگر بخواهی رزرو جزئی بدون شکستن قلم، بعداً باید خط جدا/قلم جدا ساخته شود
+            Status = InventoryStatus.Allocated;
+        }
+
+        public void ReleaseAllocation()
+        {
+            if (Status != InventoryStatus.Allocated)
+                throw new Exception("قلم در وضعیت Allocated نیست.");
+
+            Status = InventoryStatus.InStock;
+        }
+
+        public void SetAircraft(long? aircraftId)
+        {
+            AircraftId = aircraftId;
+        }
     }
 }

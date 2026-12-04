@@ -259,7 +259,8 @@ namespace PartManagement.Application.Inventory
 
             try
             {
-                // TODO فاز ۲: ساخت InventoryItem + StockMovement بعد از Approve بازرسی
+                // موجودی و حرکت انبار در مسیر تأیید بازرسی ساخته می‌شود (فاز ۱).
+                // این متد فقط وضعیت خط را می‌پذیرد و موجودی جدا نمی‌سازد.
                 receipt.AcceptLine(
                     command.LineId,
                     command.QtyAccepted,

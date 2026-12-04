@@ -1,0 +1,186 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.Adjustments.IndexModel
+@using PartManagement.Domain.InventoryAgg.AdjustmentAgg.Enum
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Stock Adjustment / اصلاح موجودی";
+    var flash = Model.Message ?? TempData["Message"] as string;
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+        <button type="button" class="btn btn-success pull-right" data-toggle="modal" data-target="#createModal">
+            New Adjustment
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(flash))
+{
+    <div class="alert @(flash.StartsWith("خطا") ? "alert-danger" : "alert-info") alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">×</button>
+        @flash
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Filter</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <select class="form-control" asp-for="StoreId" asp-items="Model.Stores">
+                        <option value="">— Store —</option>
+                    </select>
+                    <select class="form-control m-l-5" asp-for="Status" asp-items="Model.StatusOptions">
+                        <option value="">— Status —</option>
+                    </select>
+                    <button type="submit" class="btn btn-success m-l-10">Search</button>
+                    <a class="btn btn-primary m-l-5" asp-page="./Index">View All</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Adjustments (@Model.Items.Count)</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped" id="adj-table">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Number</th>
+                            <th>Store</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Lines</th>
+                            <th>Confirmed</th>
+                            <th>Note</th>
+                            <th>Operation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Items)
+                        {
+                            <tr>
+                                <td>@a.Id</td>
+                                <td>@a.Number</td>
+                                <td>@a.StoreId</td>
+                                <td>@a.ReasonTitle</td>
+                                <td>
+                                    @if (a.Status == StockAdjustmentStatus.Draft)
+                                    {
+                                        <span class="label label-warning">@a.StatusTitle</span>
+                                    }
+                                    else if (a.Status == StockAdjustmentStatus.Confirmed)
+                                    {
+                                        <span class="label label-success">@a.StatusTitle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-default">@a.StatusTitle</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(a.Lines?.Count ?? 0)
+                                    @if (a.Lines != null && a.Lines.Any())
+                                    {
+                                        <br />
+                                        <small>
+                                            @string.Join(" | ", a.Lines.Select(l =>
+                                            $"#{l.InventoryItemId}: {l.QuantityBefore}→{l.QuantityAfter}"))
+                                </small>
+                                                                }
+                                </td>
+                                <td>@a.ConfirmedAt</td>
+                                <td>@a.Note</td>
+                                <td>
+                                    @if (a.Status == StockAdjustmentStatus.Draft)
+                                    {
+                                        <form method="post" asp-page-handler="Confirm" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <button type="submit" class="btn btn-success btn-xs"
+                                                    onclick="return confirm('تأیید اصلاح موجودی؟ مقدار اقلام تغییر می‌کند.');">
+                                                Confirm
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page-handler="Cancel" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <button type="submit" class="btn btn-default btn-xs"
+                                                    onclick="return confirm('لغو پیش‌نویس؟');">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Create Modal *@
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">×</button>
+                    <h4 class="modal-title">New Stock Adjustment</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Store</label>
+                        <select class="form-control" asp-for="CreateCommand.StoreId" asp-items="Model.Stores" required>
+                            <option value="">— Store —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <select class="form-control" asp-for="CreateCommand.Reason" asp-items="Model.ReasonOptions" required>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Lines (ItemId:QtyAfter)</label>
+                        <input type="text" name="LineEntries" class="form-control"
+                               placeholder="e.g. 10:5, 12:0, 15:3.5" required />
+                        <span class="help-block">
+                            برای هر قلم: شناسه موجودی و مقدار <strong>بعد از</strong> اصلاح — با ویرگول جدا کنید.
+                            سریال: معمولاً 1 یا 0.
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <label>Note</label>
+                        <textarea class="form-control" asp-for="CreateCommand.Note" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Create Draft</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            if ($.fn.DataTable) {
+                $('#adj-table').DataTable({ pageLength: 25, searching: true });
+            }
+        });
+    </script>
+}

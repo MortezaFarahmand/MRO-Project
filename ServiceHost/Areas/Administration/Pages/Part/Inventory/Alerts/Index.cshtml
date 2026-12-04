@@ -1,0 +1,78 @@
+@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.Alerts.IndexModel
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Stock Alerts / هشدار موجودی";
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Filter</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <select class="form-control" asp-for="Query.StoreId" asp-items="Model.Stores">
+                        <option value="">— Store —</option>
+                    </select>
+                    <input type="number" class="form-control m-l-5" asp-for="Query.ExpiryWithinDays" placeholder="Days" />
+                    <label class="checkbox-inline m-l-10">
+                        <input type="checkbox" asp-for="Query.IncludeLowStock" /> Low stock
+                    </label>
+                    <label class="checkbox-inline">
+                        <input type="checkbox" asp-for="Query.IncludeExpiry" /> Expiry
+                    </label>
+                    <button type="submit" class="btn btn-success m-l-10">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Alerts (@Model.Alerts.Count)</h3></div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Part</th>
+                            <th>Item</th>
+                            <th>Store</th>
+                            <th>Serial/Batch</th>
+                            <th>Qty</th>
+                            <th>Min</th>
+                            <th>Expire</th>
+                            <th>Days</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var a in Model.Alerts)
+                    {
+                        <tr class="@(a.AlertType == "Expired" || a.AlertType == "LowStock" ? "danger" : "warning")">
+                            <td>@a.AlertType</td>
+                            <td>@a.PartId @a.PartNumber</td>
+                            <td>@(a.InventoryItemId?.ToString() ?? "—")</td>
+                            <td>@a.StoreName</td>
+                            <td>@a.SerialNumber @a.BatchNumber</td>
+                            <td>@a.Quantity</td>
+                            <td>@a.MinQuantity</td>
+                            <td>@a.ExpireDate</td>
+                            <td>@a.DaysToExpire</td>
+                            <td>@a.Message</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -51,7 +51,7 @@ namespace PartManagement.Application.Inventory
             if (store == null)
                 return result.Failed("انبار یافت نشد.");
 
-            var movementNumber = _documentNumberGenerator.Next("SM");
+            var movementNumber = _documentNumberGenerator.Next("SM", _authHelper.CurrentAccountOrganizationId());
 
             var part = _partRepository.Get(command.PartId);
 

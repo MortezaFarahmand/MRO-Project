@@ -4,8 +4,12 @@ using PartManagement.Application.Contracts.Inventory.Issue;
 using PartManagement.Application.Contracts.Inventory.Issue.Commands;
 using PartManagement.Application.Contracts.Inventory.Issue.DTOs;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
+using PartManagement.Domain.InventoryAgg.IssueRequestAgg;
+using PartManagement.Domain.InventoryAgg.IssueRequestAgg.Enums;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg;
 using PartManagement.Domain.PartAgg;
+using PartManagement.Domain.Stock.StoreAgg;
+using PartManagement.Domain.StockAgg.StoreAgg.Enums;
 
 public class IssueApplication : IIssueApplication
 {
@@ -14,19 +18,25 @@ public class IssueApplication : IIssueApplication
     private readonly IStockMovementRepository _movementRepository;
     private readonly IAuthHelper _authHelper;
     private readonly IDocumentNumberGenerator _documentNumberGenerator;
+    private readonly IIssueRequestRepository _issueRequestRepository;
+    public readonly IStoreRepository _storeRepository;
 
     public IssueApplication(
         IInventoryItemRepository itemRepository,
         IInventoryIssueGuard issueGuard,
         IStockMovementRepository movementRepository,
         IAuthHelper authHelper,
-        IDocumentNumberGenerator documentNumberGenerator)
+        IDocumentNumberGenerator documentNumberGenerator,
+        IIssueRequestRepository issueRequestRepository,
+        IStoreRepository storeRepository)
     {
         _itemRepository = itemRepository;
         _issueGuard = issueGuard;
         _movementRepository = movementRepository;
         _authHelper = authHelper;
         _documentNumberGenerator = documentNumberGenerator;
+        _issueRequestRepository = issueRequestRepository;
+        _storeRepository = storeRepository;
     }
 
     public bool CanIssueItem(long inventoryItemId, out string reason, out bool requiresOverride)
@@ -69,12 +79,30 @@ public class IssueApplication : IIssueApplication
             if (usedOverride)
                 note = $"{note} | Override pending putaway: {command.OverrideReason}".Trim();
 
-            var movementNumber = _documentNumberGenerator.Next("IS");
+            var movementNumber = _documentNumberGenerator.Next("IS", _authHelper.CurrentAccountOrganizationId());
 
             if (!item.StoreId.HasValue && !command.StoreId.HasValue)
                 return result.Failed("انبار قلم مشخص نیست.");
-
             var fromStoreId = command.StoreId ?? item.StoreId.Value;
+
+            var store = _storeRepository.Get(fromStoreId);
+            // بعد از بارگذاری Store و Policy
+            var policy = store.ReceivingPolicy; // یا نام واقعی پراپرتی سیاست شما
+            if (policy != null && policy.IssueRequestEnforcement == IssueRequestEnforcement.Mandatory)
+            {
+                // اگر شناسه درخواست در Command وجود ندارد
+                if (!command.IssueRequestId.HasValue)
+                    return result.Failed("طبق سیاست انبار، صدور فقط با درخواست تأییدشده مجاز است.");
+
+                var request = _issueRequestRepository.GetWithLines(command.IssueRequestId.Value);
+                if (request == null || request.Status != IssueRequestStatus.Approved)
+                    return result.Failed("درخواست خروج معتبر و تأییدشده یافت نشد.");
+
+                // اختیاری: بررسی اینکه قلم در خطوط درخواست باشد
+                var requestedPart = request.Lines.FirstOrDefault(x => x.PartId == item.PartId);
+                if (requestedPart == null)
+                    return result.Failed("این قطعه در درخواست خروج تأییدشده وجود ندارد.");
+            }
 
             var movement = StockMovement.CreateIssue(
                 movementNumber,

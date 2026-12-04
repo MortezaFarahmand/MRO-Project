@@ -93,7 +93,11 @@ namespace ServiceHost
                 });
 
             services.AddRazorPages()
-                .AddMvcOptions(options => options.Filters.Add<SecurityPageFilter>())
+                .AddMvcOptions(options =>
+                {
+                    options.Filters.Add<SecurityPageFilter>();
+                    options.Filters.Add<OrganizationCapabilityPageFilter>();
+                })
                 .AddRazorPagesOptions(options =>
                 {
                     options.Conventions.AuthorizeAreaFolder("Administration", "/", "AdminAera");

@@ -1,5 +1,4 @@
 ﻿using _0_Framework.Domain;
-using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg.Enums;
 using PartManagement.Domain.PartAgg;
 
@@ -15,7 +14,7 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
         public long? FromStoreId { get; private set; }
         public long? ToStoreId { get; private set; }
 
-        public decimal? Quantity { get; private set; }
+        public decimal Quantity { get; private set; }
         public string? SerialNumber { get; private set; }
         public string? BatchNumber { get; private set; }
 
@@ -169,8 +168,8 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
                 FromStoreId = storeId,
                 ToStoreId = storeId,
                 Quantity = quantity,
-                SerialNumber = serialNumber ?? string.Empty,
-                BatchNumber = batchNumber ?? string.Empty,
+                SerialNumber = serialNumber?.Trim().ToUpperInvariant() ?? string.Empty,
+                BatchNumber = batchNumber?.Trim().ToUpperInvariant() ?? string.Empty,
                 RelatedDocumentId = relatedDocumentId,
                 RelatedDocumentType = "Putaway",
                 FromZoneId = fromZoneId,
@@ -222,6 +221,105 @@ namespace PartManagement.Domain.InventoryAgg.StockMovementAgg
                 Note = v4,
                 MovementDate = DateTime.UtcNow,
                 CreatedBy = v5
+            };
+        }
+
+        public static StockMovement CreateAdjustment(
+            string movementNumber,
+            long partId,
+            long storeId,
+            decimal quantityDelta,
+            string serialNumber,
+            string batchNumber,
+            long? inventoryItemId,
+            long? organizationId,
+            long? relatedDocumentId,
+            string relatedDocumentType,
+            string note,
+            long createdBy)
+        {
+            return new StockMovement
+            {
+                MovementNumber = movementNumber,
+                PartId = partId,
+                FromStoreId = storeId,
+                Quantity = quantityDelta,
+                SerialNumber = serialNumber?.Trim().ToUpperInvariant() ?? string.Empty,
+                BatchNumber = batchNumber?.Trim().ToUpperInvariant() ?? string.Empty,
+                InventoryItemId = inventoryItemId,
+                OrganizationId = organizationId,
+                RelatedDocumentId = relatedDocumentId,
+                RelatedDocumentType = relatedDocumentType ?? "StockAdjustment",
+                Note = note ?? string.Empty,
+                MovementType = StockMovementType.Adjustment,
+                MovementDate = DateTime.UtcNow,
+                CreatedBy = createdBy
+            };
+        }
+
+        public static StockMovement CreateScrap(
+            string movementNumber,
+            long partId,
+            long storeId,
+            decimal quantity,
+            string serialNumber,
+            string batchNumber,
+            long? inventoryItemId,
+            long? organizationId,
+            long? relatedDocumentId,
+            string relatedDocumentType,
+            string note,
+            long createdBy)
+        {
+            return new StockMovement
+            {
+                MovementNumber = movementNumber,
+                MovementType = StockMovementType.Scrap,
+                PartId = partId,
+                FromStoreId = storeId,
+                Quantity = quantity,
+                SerialNumber = serialNumber?.Trim().ToUpperInvariant() ?? string.Empty,
+                BatchNumber = batchNumber?.Trim().ToUpperInvariant() ?? string.Empty,
+                InventoryItemId = inventoryItemId,
+                OrganizationId = organizationId,
+                RelatedDocumentId = relatedDocumentId,
+                RelatedDocumentType = relatedDocumentType ?? "StockScrap",
+                Note = note ?? string.Empty,
+                MovementDate = DateTime.UtcNow,
+                CreatedBy = createdBy
+            };
+        }
+
+        public static StockMovement CreateQuarantine(
+            string movementNumber,
+            long partId,
+            long storeId,
+            decimal quantity,
+            string serialNumber,
+            string batchNumber,
+            long? inventoryItemId,
+            long? organizationId,
+            long? relatedDocumentId,
+            string relatedDocumentType,
+            string note,
+            long createdBy)
+        {
+            return new StockMovement
+            {
+                MovementNumber = movementNumber,
+                MovementType = StockMovementType.Quarantine,
+                PartId = partId,
+                FromStoreId = storeId,
+                Quantity = quantity,
+                SerialNumber = serialNumber?.Trim().ToUpperInvariant() ?? string.Empty,
+                BatchNumber = batchNumber?.Trim().ToUpperInvariant() ?? string.Empty,
+                InventoryItemId = inventoryItemId,
+                OrganizationId = organizationId,
+                RelatedDocumentId = relatedDocumentId,
+                RelatedDocumentType = relatedDocumentType ?? "Quarantine",
+                Note = note ?? string.Empty,
+                MovementDate = DateTime.UtcNow,
+                CreatedBy = createdBy
             };
         }
     }

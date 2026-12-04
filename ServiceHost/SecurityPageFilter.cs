@@ -23,8 +23,10 @@ namespace ServiceHost
 
         public void OnPageHandlerExecuting(PageHandlerExecutingContext context)
         {
-            var handlerPermission =
-                (NeedsPermissionAttribute)context.HandlerMethod.MethodInfo
+            if (context.HandlerMethod?.MethodInfo == null)
+                return;
+
+            var handlerPermission = (NeedsPermissionAttribute)context.HandlerMethod.MethodInfo
                 .GetCustomAttribute(typeof(NeedsPermissionAttribute));
 
             if (handlerPermission == null)

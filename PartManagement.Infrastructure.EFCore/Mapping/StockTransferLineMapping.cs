@@ -15,8 +15,8 @@ namespace PartManagement.Infrastructure.EFCore.Mapping.Inventory
             builder.Property(x => x.InventoryItemId).IsRequired();
             builder.Property(x => x.PartId).IsRequired();
             builder.Property(x => x.Quantity).HasColumnType("decimal(18,4)");
-            builder.Property(x => x.SerialNumber).HasMaxLength(128);
-            builder.Property(x => x.BatchNumber).HasMaxLength(128);
+            builder.Property(x => x.SerialNumber).HasMaxLength(128).IsRequired(false);
+            builder.Property(x => x.BatchNumber).HasMaxLength(128).IsRequired(false);
 
             builder.HasIndex(x => x.TransferId);
             builder.HasIndex(x => x.InventoryItemId);

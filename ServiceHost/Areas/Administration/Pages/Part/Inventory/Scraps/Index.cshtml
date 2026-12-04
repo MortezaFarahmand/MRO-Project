@@ -1,0 +1,181 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.Scraps.IndexModel
+@using PartManagement.Domain.InventoryAgg.ScrapAgg.Enums
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Scrap / اسقاط";
+    var flash = Model.Message ?? TempData["Message"] as string;
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+        <button type="button" class="btn btn-danger pull-right" data-toggle="modal" data-target="#createModal">
+            New Scrap
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(flash))
+{
+    <div class="alert @(flash.StartsWith("خطا") ? "alert-danger" : "alert-info") alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">×</button>
+        @flash
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Filter</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <select class="form-control" asp-for="StoreId" asp-items="Model.Stores">
+                        <option value="">— Store —</option>
+                    </select>
+                    <select class="form-control m-l-5" asp-for="Status" asp-items="Model.StatusOptions">
+                        <option value="">— Status —</option>
+                    </select>
+                    <button type="submit" class="btn btn-success m-l-10">Search</button>
+                    <a class="btn btn-primary m-l-5" asp-page="./Index">View All</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Scraps (@Model.Items.Count)</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped" id="scrap-table">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Number</th>
+                            <th>Store</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Lines</th>
+                            <th>Confirmed</th>
+                            <th>Note</th>
+                            <th>Operation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Items)
+                        {
+                            <tr>
+                                <td>@s.Id</td>
+                                <td>@s.Number</td>
+                                <td>@s.StoreId</td>
+                                <td>@s.ReasonTitle</td>
+                                <td>
+                                    @if (s.Status == StockScrapStatus.Draft)
+                                    {
+                                        <span class="label label-warning">@s.StatusTitle</span>
+                                    }
+                                    else if (s.Status == StockScrapStatus.Confirmed)
+                                    {
+                                        <span class="label label-danger">@s.StatusTitle</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-default">@s.StatusTitle</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(s.Lines?.Count ?? 0)
+                                    @if (s.Lines != null)
+                                    {
+                                        <br />
+                                        <small>
+                                            @string.Join(" | ", s.Lines.Select(l => $"#{l.InventoryItemId} x {l.Quantity}"))
+                                        </small>
+                                    }
+                                </td>
+                                <td>@s.ConfirmedAt</td>
+                                <td>@s.Note</td>
+                                <td>
+                                    @if (s.Status == StockScrapStatus.Draft)
+                                    {
+                                        <form method="post" asp-page-handler="Confirm" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@s.Id" />
+                                            <button type="submit" class="btn btn-danger btn-xs"
+                                                    onclick="return confirm('تأیید اسقاط؟ این عمل موجودی را از انبار خارج می‌کند.');">
+                                                Confirm
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page-handler="Cancel" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@s.Id" />
+                                            <button type="submit" class="btn btn-default btn-xs"
+                                                    onclick="return confirm('لغو پیش‌نویس؟');">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">×</button>
+                    <h4 class="modal-title">New Scrap</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Store</label>
+                        <select class="form-control" asp-for="CreateCommand.StoreId" asp-items="Model.Stores" required>
+                            <option value="">— Store —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <select class="form-control" asp-for="CreateCommand.Reason" asp-items="Model.ReasonOptions" required>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Lines (ItemId:Qty)</label>
+                        <input type="text" name="LineEntries" class="form-control"
+                               placeholder="e.g. 10:1, 12:2" required />
+                        <span class="help-block">شناسه موجودی و مقدار اسقاط؛ برای سریال معمولاً 1</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Note</label>
+                        <textarea class="form-control" asp-for="CreateCommand.Note" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Create Draft</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            if ($.fn.DataTable) {
+                $('#scrap-table').DataTable({ pageLength: 25, searching: true });
+            }
+        });
+    </script>
+}

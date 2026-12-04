@@ -1,4 +1,5 @@
-﻿using _0_Framework.Domain;
+﻿using _0_Framework.Application;
+using _0_Framework.Domain;
 using BasicDataManagement.Domain.EntitiAgg;
 using OrganizationManagement.Domain.OrganizationDepartmentAgg;
 using OrganizationManagement.Domain.OrganizationGroupAgg;
@@ -46,6 +47,16 @@ namespace OrganizationManagement.Domain.OrganizationAgg
         public Entiti Entiti { get; private set; }
         //public List<Person> Persons { get; private set; } = new List<Person>();
         public List<OrganizationDepartment> OrganizationDepartments { get; private set; }
+
+        public bool HasStores { get; private set; } = true;
+        public bool HasPurchasing { get; private set; }
+        public bool HasPartSales { get; private set; }
+        public bool HasMroShop { get; private set; }
+        public bool HasCamo { get; private set; }
+        public bool HasOperator { get; private set; }
+        public bool HasCargo { get; private set; }
+        public bool HasTooling { get; private set; }
+        public bool HasInventoryFinance { get; private set; }
 
 
         public Organization(string nameEn, string nameFa, string descriptionEn, string descriptionFa, string addressEn,
@@ -129,6 +140,84 @@ namespace OrganizationManagement.Domain.OrganizationAgg
         public void NotActive()
         {
             IsActive = false;
+        }
+
+        public bool Has(OrganizationCapability capability)
+        {
+            return capability switch
+            {
+                OrganizationCapability.Stores => HasStores,
+                OrganizationCapability.Purchasing => HasPurchasing,
+                OrganizationCapability.PartSales => HasPartSales,
+                OrganizationCapability.MroShop => HasMroShop,
+                OrganizationCapability.Camo => HasCamo,
+                OrganizationCapability.Operator => HasOperator,
+                OrganizationCapability.Cargo => HasCargo,
+                OrganizationCapability.Tooling => HasTooling,
+                OrganizationCapability.InventoryFinance => HasInventoryFinance,
+                _ => false
+            };
+        }
+
+        public void ApplyCapabilities(OrganizationCapabilityProfile profile, bool hasStores, bool hasPurchasing,
+            bool hasPartSales, bool hasMroShop, bool hasCamo, bool hasOperator, bool hasCargo, bool hasTooling,
+            bool hasInventoryFinance)
+        {
+            if (profile == OrganizationCapabilityProfile.Custom)
+            {
+                SetCapabilities(hasStores, hasPurchasing, hasPartSales, hasMroShop, hasCamo, hasOperator, hasCargo,
+                    hasTooling, hasInventoryFinance);
+                return;
+            }
+
+            ApplyProfile(profile);
+        }
+
+        private void ApplyProfile(OrganizationCapabilityProfile profile)
+        {
+            SetCapabilities(false, false, false, false, false, false, false, false, false);
+
+            switch (profile)
+            {
+                case OrganizationCapabilityProfile.Supplier:
+                    SetCapabilities(true, true, true, false, false, false, false, false, false);
+                    break;
+                case OrganizationCapabilityProfile.Airline:
+                    SetCapabilities(true, true, false, false, true, true, false, true, false);
+                    break;
+                case OrganizationCapabilityProfile.Cargo:
+                    SetCapabilities(true, true, false, false, false, true, true, false, false);
+                    break;
+                case OrganizationCapabilityProfile.Logistics:
+                    SetCapabilities(true, true, false, false, false, false, true, false, false);
+                    break;
+                case OrganizationCapabilityProfile.Mro:
+                    SetCapabilities(true, true, false, true, false, false, false, true, false);
+                    break;
+                case OrganizationCapabilityProfile.CamoOffice:
+                    SetCapabilities(true, false, false, false, true, false, false, false, false);
+                    break;
+                case OrganizationCapabilityProfile.SalesOffice:
+                    SetCapabilities(true, false, true, false, false, false, false, false, false);
+                    break;
+                case OrganizationCapabilityProfile.Full:
+                    SetCapabilities(true, true, true, true, true, true, true, true, true);
+                    break;
+            }
+        }
+
+        private void SetCapabilities(bool hasStores, bool hasPurchasing, bool hasPartSales, bool hasMroShop,
+            bool hasCamo, bool hasOperator, bool hasCargo, bool hasTooling, bool hasInventoryFinance)
+        {
+            HasStores = hasStores;
+            HasPurchasing = hasPurchasing;
+            HasPartSales = hasPartSales;
+            HasMroShop = hasMroShop;
+            HasCamo = hasCamo;
+            HasOperator = hasOperator;
+            HasCargo = hasCargo;
+            HasTooling = hasTooling;
+            HasInventoryFinance = hasInventoryFinance;
         }
 
     }

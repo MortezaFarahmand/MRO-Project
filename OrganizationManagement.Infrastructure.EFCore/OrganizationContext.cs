@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using BasicDataManagement.Domain.EntitiAgg;
+using Microsoft.EntityFrameworkCore;
 using OrganizationManagement.Domain.ApprovalAutorityAgg;
 using OrganizationManagement.Domain.OrganizationAgg;
 using OrganizationManagement.Domain.OrganizationAviationCodeAgg;
@@ -29,6 +30,7 @@ namespace OrganizationManagement.Infrastructure.EFCore
         {
             var assembly = typeof(OrganizationGroupMapping).Assembly;
             modelBuilder.ApplyConfigurationsFromAssembly(assembly);
+            modelBuilder.Ignore<Entiti>();
             base.OnModelCreating(modelBuilder);
         }
     }

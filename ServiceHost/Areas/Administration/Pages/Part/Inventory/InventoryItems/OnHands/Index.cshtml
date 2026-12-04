@@ -1,0 +1,132 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.InventoryItems.OnHands.IndexModel
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "On-Hand Inventory / موجودی";
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Filter</h3></div>
+            <div class="panel-body">
+                <form method="get">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <select class="form-control" asp-for="Query.StoreId" asp-items="Model.Stores">
+                                <option value="">— Store —</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input class="form-control" asp-for="Query.PartNumber" placeholder="Part Number" />
+                        </div>
+                        <div class="col-md-2">
+                            <input class="form-control" asp-for="Query.SerialNumber" placeholder="Serial" />
+                        </div>
+                        <div class="col-md-2">
+                            <input class="form-control" asp-for="Query.BatchNumber" placeholder="Batch" />
+                        </div>
+                        <div class="col-md-2">
+                            <select class="form-control" asp-for="Query.Status" asp-items="Model.StatusOptions">
+                                <option value="">— Status —</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-success btn-block">Search</button>
+                        </div>
+                    </div>
+                    <div class="row m-t-10">
+                        <div class="col-md-6">
+                            <input type="hidden" name="Query.NeedsPutaway" value="" />
+                            <label class="checkbox-inline">
+                                <input type="checkbox" name="Query.NeedsPutaway" value="true"
+                                       @(Model.Query.NeedsPutaway == true ? "checked" : null) />
+                                Needs Putaway
+                            </label>
+                            <input type="hidden" name="Query.OnlyPositiveQuantity" value="false" />
+                            <label class="checkbox-inline">
+                                <input type="checkbox" name="Query.OnlyPositiveQuantity" value="true"
+                                       @(Model.Query.OnlyPositiveQuantity ? "checked" : null) />
+                                Qty &gt; 0
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Results (@Model.Items.Count)</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped" id="onhand-table">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Part</th>
+                            <th>Serial</th>
+                            <th>Batch</th>
+                            <th>Qty</th>
+                            <th>Store</th>
+                            <th>Zone</th>
+                            <th>Status</th>
+                            <th>Putaway</th>
+                            <th>Expire</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var x in Model.Items)
+                        {
+                            <tr class="@(x.NeedsPutaway ? "warning" : null)">
+                                <td>@x.InventoryItemId</td>
+                                <td>@x.PartId @x.PartNumber</td>
+                                <td>@x.SerialNumber</td>
+                                <td>@x.BatchNumber</td>
+                                <td>@x.Quantity</td>
+                                <td>@x.StoreId @x.StoreName</td>
+                                <td>@(x.ZoneId?.ToString() ?? "—")</td>
+                                <td>@x.Status</td>
+                                <td>@(x.NeedsPutaway ? "Yes" : "No")</td>
+                                <td>@x.ExpireDate</td>
+                                <td>
+                                    <a class="btn btn-primary btn-xs"
+                                       asp-page="/Part/Inventory/InventoryItems/ItemProfile/Index"
+                                       asp-route-Query.InventoryItemId="@x.InventoryItemId">
+                                        Profile
+                                    </a>
+                                    <a class="btn btn-info btn-xs"
+                                       asp-page="/Part/Inventory/StockMovements/Movements/Index"
+                                       asp-route-inventoryItemId="@x.InventoryItemId">
+                                        History
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            if ($.fn.DataTable) {
+                $('#onhand-table').DataTable({ pageLength: 25 });
+            }
+        });
+    </script>
+}

@@ -26,7 +26,7 @@ namespace PartManagement.Infrastructure.EFCore.Repository.Inventory
         {
             return _context.ReceivingInspectionResults
                 .Where(x => x.ReceiptId == receiptId)
-                .OrderByDescending(x => x.Id)
+                .OrderBy(x => x.Id)
                 .ToList();
         }
 

@@ -30,6 +30,9 @@ namespace OrganizationManagement.Application
                 command.CompanyRegisterNo, formedDate, command.ParentId, command.LogoPicture, command.LogoPictureAlt,
                 command.LogoPictureTitle, command.MetaDescription, slug, command.CanonicalAddress, command.Keywords,
                 command.OrganizationGroupId, command.EntitiId);
+            organization.ApplyCapabilities((OrganizationCapabilityProfile)command.CapabilityProfile, command.HasStores,
+                command.HasPurchasing, command.HasPartSales, command.HasMroShop, command.HasCamo, command.HasOperator,
+                command.HasCargo, command.HasTooling, command.HasInventoryFinance);
 
             _organizationRepository.Create(organization);
             _organizationRepository.SaveChanges();
@@ -54,6 +57,9 @@ namespace OrganizationManagement.Application
                 command.CompanyRegisterNo, formedDate, command.ParentId, command.LogoPicture, command.LogoPictureAlt,
                 command.LogoPictureTitle, command.MetaDescription, slug, command.CanonicalAddress, command.Keywords,
                 command.OrganizationGroupId, command.EntitiId);
+            organization.ApplyCapabilities((OrganizationCapabilityProfile)command.CapabilityProfile, command.HasStores,
+                command.HasPurchasing, command.HasPartSales, command.HasMroShop, command.HasCamo, command.HasOperator,
+                command.HasCargo, command.HasTooling, command.HasInventoryFinance);
             _organizationRepository.SaveChanges();
             return operation.Succeeded();
         }

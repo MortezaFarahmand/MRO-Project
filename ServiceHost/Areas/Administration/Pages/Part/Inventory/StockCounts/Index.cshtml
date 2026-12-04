@@ -1,0 +1,235 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.StockCounts.IndexModel
+@using PartManagement.Domain.InventoryAgg.StockCountAgg
+@using PartManagement.Domain.InventoryAgg.StockCountAgg.Enum
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "انبارگردانی";
+    var flash = Model.Message ?? TempData["Message"] as string;
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+        <button type="button" class="btn btn-success pull-right" data-toggle="modal" data-target="#startModal">شروع شمارش جدید</button>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(flash))
+{
+    <div class="alert @(flash.StartsWith("خطا") ? "alert-danger" : "alert-info") alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">×</button>
+        @flash
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">فیلتر</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <select class="form-control" asp-for="StoreId" asp-items="Model.Stores">
+                        <option value="">— انبار —</option>
+                    </select>
+                    <select class="form-control m-l-5" asp-for="Status" asp-items="Model.StatusOptions">
+                        <option value="">— وضعیت —</option>
+                    </select>
+                    <button type="submit" class="btn btn-success m-l-10">جستجو</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.OpenCount != null)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-warning">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        شمارش باز: @Model.OpenCount.Number
+                        — مرحله @Model.OpenCount.CurrentStage از @Model.OpenCount.MaxStages
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <form method="post" asp-page-handler="Save">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="SaveCommand.StockCountId" value="@Model.OpenCount.Id" />
+                        <table class="table table-bordered table-condensed">
+                            <thead>
+                                <tr>
+                                    <th>قلم</th>
+                                    <th>سریال / بچ</th>
+                                    <th>موجودی سیستم</th>
+                                    <th>شمارش ۱</th>
+                                    <th>شمارش ۲</th>
+                                    <th>شمارش ۳</th>
+                                    <th>اختلاف</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.OpenCount.Lines.Count; i++)
+                                {
+                                    var line = Model.OpenCount.Lines[i];
+                                    <tr class="@(line.Variance != 0 ? "danger" : null)">
+                                        <td>@line.PartId @line.PartNumber</td>
+                                        <td>@line.SerialNumber @line.BatchNumber</td>
+                                        <td>@line.SystemQuantity</td>
+                                        <td>
+                                            <input type="hidden" name="SaveCommand.Lines[@i].LineId" value="@line.Id" />
+                                            <input type="number" step="0.0001" class="form-control input-sm"
+                                                   name="SaveCommand.Lines[@i].CountedQuantity"
+                                                   value="@(line.QuantityCounted1)"
+                                                   @(Model.OpenCount.CurrentStage != 1 ? "readonly" : null) />
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.0001" class="form-control input-sm"
+                                                   name="SaveCommand.Lines[@i].CountedQuantity2"
+                                                   value="@(line.QuantityCounted2)"
+                                                   @(Model.OpenCount.CurrentStage != 2 ? "readonly" : null) />
+                                        </td>
+                                        <td>
+                                            <input type="number" step="0.0001" class="form-control input-sm"
+                                                   name="SaveCommand.Lines[@i].CountedQuantity3"
+                                                   value="@(line.QuantityCounted3)"
+                                                   @(Model.OpenCount.CurrentStage != 3 ? "readonly" : null) />
+                                        </td>
+                                        <td>@line.Variance</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <button type="submit" class="btn btn-primary">ذخیره شمارش مرحله جاری</button>
+                    </form>
+
+                    @if (Model.OpenCount.CurrentStage < Model.OpenCount.MaxStages)
+                    {
+                        <form method="post" asp-page-handler="AdvanceStage" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.OpenCount.Id" />
+                            <button type="submit" class="btn btn-info">رفتن به مرحله بعد</button>
+                        </form>
+                    }
+
+                    <form method="post" asp-page-handler="Confirm" class="m-t-10" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.OpenCount.Id" />
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('تأیید نهایی و ایجاد تعدیل برای ردیف‌های مغایر؟');">
+                            تأیید نهایی
+                        </button>
+                    </form>
+
+                    @if (Model.OpenCount.CurrentStage < Model.OpenCount.MaxStages && !Model.OpenCount.HasOverride)
+                    {
+                        <form method="post" asp-page-handler="Override" class="m-t-10" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.OpenCount.Id" />
+                            <div class="form-inline">
+                                <input type="text" name="note" class="form-control input-sm" placeholder="توضیح اورراید" required />
+                                <button type="submit" class="btn btn-warning btn-sm m-l-5"
+                                        onclick="return confirm('اورراید ثبت شود؟ پس از آن می‌توانید بدون تکمیل مراحل تأیید کنید.');">
+                                    اورراید
+                                </button>
+                            </div>
+                        </form>
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">لیست شمارش‌ها (@Model.Items.Count)</h3></div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>شماره</th>
+                            <th>انبار</th>
+                            <th>وضعیت</th>
+                            <th>مرحله</th>
+                            <th>تعدیل</th>
+                            <th>یادداشت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Items)
+                        {
+                            <tr>
+                                <td>@c.Number</td>
+                                <td>@c.StoreId</td>
+                                <td>
+                                    @if (c.Status == StockCountStatus.Draft)
+                                    {
+                                        <span class="label label-warning">@c.Status</span>
+                                    }
+                                    else if (c.Status == StockCountStatus.Confirmed)
+                                    {
+                                        <span class="label label-success">@c.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-default">@c.Status</span>
+                                    }
+
+                                    @if (c.Status == StockCountStatus.Draft)
+                                    {
+                                        <form method="post" asp-page-handler="Cancel" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@c.Id" />
+                                            <button type="submit" class="btn btn-default btn-xs"
+                                                    onclick="return confirm('شمارش لغو شود؟');">
+                                                لغو
+                                            </button>
+                                        </form>
+                                    }
+
+                                </td>
+                                <td>@c.CurrentStage / @c.MaxStages</td>
+                                <td>@(c.AdjustmentId?.ToString() ?? "—")</td>
+                                <td>@c.Note</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="startModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Start">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">×</button>
+                    <h4 class="modal-title">شروع شمارش جدید</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>انبار</label>
+                        <select class="form-control" asp-for="StartCommand.StoreId" asp-items="Model.Stores" required>
+                            <option value="">— انتخاب انبار —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>یادداشت</label>
+                        <textarea class="form-control" asp-for="StartCommand.Note" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-success">شروع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

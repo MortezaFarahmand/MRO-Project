@@ -1,4 +1,5 @@
 ﻿@inject _0_Framework.Application.IAuthHelper AuthHelper
+@inject _0_Framework.Application.IOrganizationCapabilityChecker CapabilityChecker
 @{
     var currentAccount = AuthHelper.CurrentAccountInfo();
 }
@@ -55,23 +56,44 @@
                         <span class="pull-right"><i class="md md-add"></i></span>
                     </a>
                     <ul class="list-unstyled">
-                        <li><a asp-page="/Part/Parts/Index">Parts</a></li>
-                        <li><a asp-page="/Part/PartAlternates/Index">Alternate Parts</a></li>
+                        <li class="has_sub">
+                            <a class="waves-effect">
+                                <span>Part</span>
+                                <span class="pull-right"><i class="md md-add"></i></span>
+                            </a>
+                            <ul class="list-unstyled">
+                                <li><a asp-page="/Part/Parts/Index">Parts</a></li>
+                                <li><a asp-page="/Part/PartAlternates/Index">Alternate Parts</a></li>
+                            </ul>
+                        </li>
 
+                        @if (CapabilityChecker.CurrentHas(_0_Framework.Application.OrganizationCapability.Stores))
+                        {
                         <li class="has_sub">
                             <a class="waves-effect">
                                 <span>Inventory</span>
                                 <span class="pull-right"><i class="md md-add"></i></span>
                             </a>
                             <ul class="list-unstyled">
+                                <li><a asp-page="/Part/Inventory/InventoryItems/OnHands/Index">On-Hand / موجودی</a></li>
+                                <li><a asp-page="/Part/Inventory/InventoryItems/ItemProfile/Index">Item Profile / شناسنامه</a></li>
+                                <li><a asp-page="/Part/Inventory/StockMovements/Movements/Index">Movements /  تاریخچه</a></li>
                                 <li><a asp-page="/Part/Inventory/InventoryItems/Index">Inventory Items / اقلام موجودی</a></li>
                                 <li><a asp-page="/Part/Inventory/StockMovements/Index">Stock Movements / رویدادها</a></li>
                                 <li><a asp-page="/Part/Inventory/Receipts/Index"><i class="fa fa-download"></i> Receipt / دریافت</a></li>
                                 <li><a asp-page="/Part/Inventory/Putaways/Index">Putaway / چیدمان</a></li>
                                 <li><a asp-page="/Part/Inventory/Issues/Index">Issue / خروج</a></li>
+                                    <li><a asp-page="/Part/Inventory/IssueRequests/Index">Request / درخواست</a></li>
                                 <li><a asp-page="/Part/Inventory/Returns/Index">Return to Stock / برگشت</a></li>
                                 <li><a asp-page="/Part/Inventory/Transfers/Index">Transfer / انتقال</a></li>
+                                <li><a asp-page="/Part/Inventory/Adjustments/Index">Adjustment / اصلاح موجودی</a></li>
+                                <li><a asp-page="/Part/Inventory/Allocations/Index">Allocation / رزرو</a></li>
+                                <li><a asp-page="/Part/Inventory/Scraps/Index">Scrap / اسقاط</a></li>
+                                <li><a asp-page="/Part/Inventory/StockLevels/Index">Stock Levels / حداقل-حداکثر</a></li>
+                                <li><a asp-page="/Part/Inventory/Alerts/Index">Alerts / هشدار</a></li>
                                 <li><a asp-page="/Part/Inventory/ReceivingInspectionItems/Index">Inspection Checklist / چک لیست بازرسی</a></li>
+                                    <li><a asp-page="/Part/Inventory/StockCounts/Index">Count / انبارگردانی</a></li>
+
                                 
                             </ul>
                         </li>
@@ -86,6 +108,7 @@
                                 <li><a asp-page="/Part/Stock/StockZones/Index">Stock Zones</a></li>
                             </ul>
                         </li>
+                        }
 
                         <li class="has_sub">
                             <a class="waves-effect">

@@ -1,5 +1,6 @@
 ﻿using PartManagement.Domain.InventoryAgg.PutawayAgg;
 using PartManagement.Domain.StockAgg.StoreAgg.Enum;
+using PartManagement.Domain.StockAgg.StoreAgg.Enums;
 
 namespace PartManagement.Domain.StockAgg.StoreAgg
 {
@@ -27,6 +28,7 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
        /// <summary> Off : بعد از Approve فقط موجودی؛ بدون صف Putaway || Optional : در لیست Candidates می‌آید؛ اجباری نیست || Warning : بعد از Approve پیام «چیدمان انجام نشده» || Mandatory : CanIssue / خروج = false تا Zone نهایی ست شود یا Putaway Confirmed </summary>
         public PutawayEnforcement PutawayAfterReceipt { get; private set; }
 
+        public IssueRequestEnforcement IssueRequestEnforcement { get; private set; }
 
         protected StoreReceivingPolicy() { }
 
@@ -76,5 +78,11 @@ namespace PartManagement.Domain.StockAgg.StoreAgg
             || InspectionMode == InspectionMode.Optional;
 
         public bool IsMandatory => InspectionMode == InspectionMode.Mandatory;
+
+
+        public void SetIssueRequestEnforcement(IssueRequestEnforcement enforcement)
+        {
+            IssueRequestEnforcement = enforcement;
+        }
     }
 }

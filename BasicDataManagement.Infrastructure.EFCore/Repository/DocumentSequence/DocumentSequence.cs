@@ -7,6 +7,7 @@ namespace BasicDataManagement.Infrastructure.EFCore.Repository.DocumentSequence
         public string DocumentType { get; set; }
         public int Year { get; set; }
         public int? BaseId { get; set; }
+        public long OrganizationId { get; set; }
         public long LastValue { get; set; }
     }
 }

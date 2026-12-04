@@ -54,12 +54,12 @@ namespace PartManagement.Application.Inventory
             {
                 var userId = _authHelper.CurrentAccountId();
                 var orgId = _authHelper.CurrentAccountOrganizationId() ?? 0;
-                var number = _documentNumberGenerator.Next("TR");
+                var number = _documentNumberGenerator.Next("TR", _authHelper.CurrentAccountOrganizationId());
 
                 var transfer = StockTransfer.Create(
                     number, orgId,
                     command.FromStoreId, command.ToStoreId,
-                    userId, command.Note);
+                    userId, command.Note ?? string.Empty);
 
                 foreach (var line in command.Lines)
                 {
@@ -78,8 +78,11 @@ namespace PartManagement.Application.Inventory
                         qty = 1;
 
                     transfer.AddLine(StockTransferLine.Create(
-                        item.Id, item.PartId, qty,
-                        item.SerialNumber, item.BatchNumber));
+                        item.Id, 
+                        item.PartId, 
+                        qty,
+                        item.SerialNumber ?? string.Empty,
+                        item.BatchNumber ?? string.Empty));
                 }
 
                 _transferRepository.Create(transfer);
@@ -111,7 +114,7 @@ namespace PartManagement.Application.Inventory
                         return result.Failed("موجودی یافت نشد.");
 
                     item.MarkInTransit(transfer.ToStoreId);
-                    var number = $"TR-SHIP-{transfer.Number}-{line.InventoryItemId}";
+                    var number = $"SHIP-{transfer.Number}-{line.InventoryItemId}";
 
                     var movement = StockMovement.CreateTransfer(
                         number,
@@ -167,7 +170,7 @@ namespace PartManagement.Application.Inventory
                         return result.Failed("موجودی یافت نشد.");
 
                     item.ReceiveFromTransfer(transfer.ToStoreId, needsPutaway);
-                    var number = $"TR-RCV-{transfer.Number}-{line.InventoryItemId}";
+                    var number = $"RCV-{transfer.Number}-{line.InventoryItemId}";
 
                     var movement = StockMovement.CreateTransfer(
                         number,

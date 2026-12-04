@@ -13,7 +13,7 @@ namespace BasicDataManagement.Infrastructure.EFCore.Mapping
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.DocumentType).HasMaxLength(20).IsRequired();
-            builder.HasIndex(x => new { x.DocumentType, x.Year, x.BaseId }).IsUnique();
+            builder.HasIndex(x => new { x.DocumentType, x.Year, x.OrganizationId }).IsUnique();
         }
     }
 }

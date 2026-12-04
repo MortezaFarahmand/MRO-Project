@@ -23,6 +23,8 @@ namespace PartManagement.Domain.Stock.StoreAgg
         public bool NotToSearchBySpecificStore { get; private set; }
         public bool AutomaticRequestOrder { get; private set; }
         public bool IsActive { get; private set; }
+        public int StockCountStages { get; private set; } = 1; // 1, 2 یا 3
+
         public ICollection<StoreStockType> StoreStockTypes { get; private set; } = new List<StoreStockType>();
         // داخل PartManagement.Domain/StockAgg/StoreAgg/Store.cs  (اضافه به کلاس فعلی)
 

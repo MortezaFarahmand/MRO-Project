@@ -20,5 +20,6 @@ namespace PartManagement.Application.Contracts.Inventory.Issue.Commands
         /// </summary>
         public string OverrideReason { get; set; }
         public IssuePurpose Purpose { get; set; } = IssuePurpose.General;
+        public long? IssueRequestId { get; set; }
     }
 }

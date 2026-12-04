@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PartManagement.Domain.Stock.StoreAgg;
+using PartManagement.Domain.StockAgg.StoreAgg.Enums;
 
 namespace PartManagement.Infrastructure.EFCore.Mapping
 {
@@ -23,6 +24,7 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
                 .OnDelete(DeleteBehavior.Restrict); // خیلی مهم;
 
 
+
             ////////////////////////Store Policies/////////////////////////
             builder.OwnsOne(x => x.ReceivingPolicy, rp =>
             {
@@ -30,6 +32,12 @@ namespace PartManagement.Infrastructure.EFCore.Mapping
                 rp.Property(p => p.InspectionDeadlineHours).HasColumnName("Receiving_DeadlineHours");
                 rp.Property(p => p.AllowOneStepReceiveAndInspect).HasColumnName("Receiving_AllowOneStep");
                 rp.Property(p => p.DefaultReceivingHoldZoneId).HasColumnName("Receiving_HoldZoneId");
+
+                rp.Property(p => p.IssueRequestEnforcement)
+                    .HasColumnName("Receiving_IssueRequestEnforcement")
+                    .IsRequired()
+                    .HasDefaultValue(IssueRequestEnforcement.Off);
+
                 // مهم: StoreId را map نکنید
                 rp.Ignore(p => p.StoreId);
             });

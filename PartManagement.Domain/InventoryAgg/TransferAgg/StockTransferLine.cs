@@ -22,8 +22,8 @@ namespace PartManagement.Domain.InventoryAgg.TransferAgg
                 InventoryItemId = inventoryItemId,
                 PartId = partId,
                 Quantity = quantity,
-                SerialNumber = serial,
-                BatchNumber = batch
+                SerialNumber = serial ?? string.Empty,
+                BatchNumber = batch ?? string.Empty
             };
         }
     }

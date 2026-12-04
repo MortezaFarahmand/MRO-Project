@@ -49,5 +49,16 @@ namespace OrganizationManagement.Application.Contracts.Organization
         public long EntitiId { get; set; }
         public List<EntitiViewModel> Entitis { get; set; }
 
+        public int CapabilityProfile { get; set; }
+        public bool HasStores { get; set; } = true;
+        public bool HasPurchasing { get; set; }
+        public bool HasPartSales { get; set; }
+        public bool HasMroShop { get; set; }
+        public bool HasCamo { get; set; }
+        public bool HasOperator { get; set; }
+        public bool HasCargo { get; set; }
+        public bool HasTooling { get; set; }
+        public bool HasInventoryFinance { get; set; }
+
     }
 }

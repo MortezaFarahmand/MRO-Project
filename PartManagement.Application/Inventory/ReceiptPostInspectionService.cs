@@ -104,13 +104,13 @@ namespace PartManagement.Application.Inventory
                     expireDate: null,
                     _authHelper.CurrentAccountId());
 
-                    // صف Putaway طبق سیاست انبار
                     if (putawayEnforcement != PutawayEnforcement.Off)
                         item.MarkNeedsPutaway(true);
 
-                    // در صورت وجود Hold Zone می‌توانی همان‌جا Zone اولیه را Hold بگذاری:
-                    //if (holdZoneId.HasValue)
-                    //    item.MoveToZone(holdZoneId); // یا متد Domain معادل — بدون پاک کردن NeedsPutaway
+                    if (holdZoneId.HasValue)
+                        item.MoveToZone(holdZoneId);
+
+                    item.SetInspectionStatus(InspectionStatus.Approved);
 
                     _inventoryItemRepository.Create(item);
                     _inventoryItemRepository.SaveChanges();
@@ -141,6 +141,11 @@ namespace PartManagement.Application.Inventory
                     if (putawayEnforcement != PutawayEnforcement.Off)
                         item.MarkNeedsPutaway(true);
 
+                    if (holdZoneId.HasValue)
+                        item.MoveToZone(holdZoneId);
+
+                    item.SetInspectionStatus(InspectionStatus.Approved);
+
                     _inventoryItemRepository.Create(item);
                     _inventoryItemRepository.SaveChanges();
                     inventoryItemId = item.Id;
@@ -150,8 +155,9 @@ namespace PartManagement.Application.Inventory
                     return result.Failed("ثبت موجودی ناموفق: PartId یا محدودیت دیتابیس. " + ex.InnerException?.Message);
                 }
             }
-                // ---- پذیرش خط ----
-                var allowOver = _authHelper.CurrentAccountIsAdmin()
+
+            // ---- پذیرش خط ----
+            var allowOver = _authHelper.CurrentAccountIsAdmin()
                             || _authHelper.CurrentAccountIsOrganizationAdmin();
 
             try
@@ -171,7 +177,7 @@ namespace PartManagement.Application.Inventory
 
             // ---- StockMovement Receipt ----
             var movementNumber = _numberGenerator != null
-                ? _numberGenerator.Next("SM")
+                ? _numberGenerator.Next("SM", _authHelper.CurrentAccountOrganizationId())
                 : $"SM-{System.DateTime.UtcNow:yyyyMMddHHmmss}";
 
             var movement = StockMovement.CreateReceipt(
@@ -190,10 +196,10 @@ namespace PartManagement.Application.Inventory
 
             _movementRepository.Create(movement);
 
-            // لینک بازرسی به InventoryItem
-            // اگر متد روی Result داری:
-            // inspection.LinkInventoryItem(inventoryItemId.Value);
+            if (inventoryItemId.HasValue)
+                inspection.LinkInventoryItem(inventoryItemId.Value);
 
+            _inspectionRepository.SaveChanges();
             _receiptRepository.SaveChanges();
             _movementRepository.SaveChanges();
 

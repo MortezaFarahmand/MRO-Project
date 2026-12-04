@@ -12,7 +12,14 @@ namespace PartManagement.Domain.InventoryAgg.InventoryItemAgg
         bool ExistsSerialNumber(string serialNumber);
         List<InventoryItem> GetPendingPutaway(long? storeId, long? organizationId);
         InventoryItem GetWithPart(long inventoryItemId);
+        InventoryItem FindBySerial(string serialNumber, long? organizationId);
+        List<InventoryItem> FindByPartNumberAndSerial(string partNumber, string serialNumber, long? organizationId);
         List<InventoryItem>? GetIssuable(long? storeId, long? orgId);
         List<InventoryItem> GetReturnable(long? storeId);
+        List<InventoryItem> SearchOnHand(long? storeId, long? partId, string? partNumber,
+            string? serialNumber, string? batchNumber, InventoryStatus? status, bool? needsPutaway,
+            long? organizationId, bool onlyPositiveQuantity);
+        decimal GetOnHandQuantity(long partId, long storeId);
+        List<InventoryItem> GetExpiring(long? storeId, long? organizationId, DateTime untilUtc);
     }
 }

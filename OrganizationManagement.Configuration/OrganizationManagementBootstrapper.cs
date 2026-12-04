@@ -1,4 +1,5 @@
-﻿using _0_Framework.Infrastructure;
+﻿using _0_Framework.Application;
+using _0_Framework.Infrastructure;
 using _01_MROQuery.Contracts.OrganizationGroup;
 using _01_MROQuery.Contracts.Slides;
 using _01_MROQuery.Query;
@@ -34,6 +35,7 @@ namespace OrganizationManagement.Configuration
 
             services.AddTransient<IOrganizationApplication, OrganizationApplication>();
             services.AddTransient<IOrganizationRepository, OrganizationRepository>();
+            services.AddTransient<IOrganizationCapabilityChecker, OrganizationCapabilityChecker>();
 
             services.AddTransient<IOrganizationPictureApplication, OrganizationPictureApplication>();
             services.AddTransient<IOrganizationPictureRepository, OrganizationPictureRepository>();

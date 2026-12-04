@@ -5,6 +5,7 @@ using PartManagement.Application.Contracts.Inventory.InventoryItem.DTOs;
 using PartManagement.Application.Contracts.Inventory.InventoryItem.Queries;
 using PartManagement.Application.Contracts.Inventory.Return.Commands;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
+using PartManagement.Domain.InventoryAgg.StockMovementAgg;
 using PartManagement.Domain.Stock.StoreAgg;
 
 namespace PartManagement.Application.Inventory
@@ -14,13 +15,23 @@ namespace PartManagement.Application.Inventory
         private readonly IInventoryItemRepository _itemRepository;
         private readonly IAuthHelper _authHelper;
         private readonly IStoreRepository _storeRepository;
+        private readonly IDocumentNumberGenerator _documentNumberGenerator;
+        private readonly IStockMovementRepository _movementRepository;
+
+
 
         public InventoryItemApplication(
             IInventoryItemRepository repository,
-            IAuthHelper authHelper)
+            IAuthHelper authHelper,
+            IStoreRepository storeRepository,
+            IDocumentNumberGenerator documentNumberGenerator,
+            IStockMovementRepository stockMovementRepository)
         {
             _itemRepository = repository;
             _authHelper = authHelper;
+            _storeRepository = storeRepository;
+            _documentNumberGenerator = documentNumberGenerator;
+            _movementRepository = stockMovementRepository;
         }
 
         public OperationResult CreateSerialized(CreateSerializedInventoryCommand command)
@@ -119,6 +130,89 @@ namespace PartManagement.Application.Inventory
             _itemRepository.SaveChanges();
 
             return new OperationResult().Succeeded("آیتم به قرنطینه منتقل شد");
+        }
+
+        public OperationResult Quarantine(long inventoryItemId, string note)
+        {
+            var result = new OperationResult();
+            var item = _itemRepository.Get(inventoryItemId);
+            if (item == null)
+                return result.Failed("موجودی یافت نشد.");
+
+            try
+            {
+                item.MoveToQuarantine();
+
+                var userId = _authHelper.CurrentAccountId();
+                var storeId = item.StoreId ?? 0;
+                var number = _documentNumberGenerator.Next("QT", _authHelper.CurrentAccountOrganizationId());
+
+                var movement = StockMovement.CreateQuarantine(
+                    number,
+                    item.PartId,
+                    storeId,
+                    item.Quantity ?? 1,
+                    item.SerialNumber ?? string.Empty,
+                    item.BatchNumber ?? string.Empty,
+                    item.Id,
+                    item.OwnerOrganizationId,
+                    null,
+                    "Quarantine",
+                    note ?? string.Empty,
+                    userId);
+
+                _movementRepository.Create(movement);
+                _itemRepository.SaveChanges();
+                _movementRepository.SaveChanges();
+
+                return result.Succeeded("قلم به قرنطینه منتقل شد.");
+            }
+            catch (Exception ex)
+            {
+                return result.Failed(ex.Message);
+            }
+        }
+
+        public OperationResult ReleaseQuarantine(long inventoryItemId, string note)
+        {
+            var result = new OperationResult();
+            var item = _itemRepository.Get(inventoryItemId);
+            if (item == null)
+                return result.Failed("موجودی یافت نشد.");
+
+            try
+            {
+                item.ReleaseFromQuarantine();
+
+                var userId = _authHelper.CurrentAccountId();
+                var storeId = item.StoreId ?? 0;
+                var number = _documentNumberGenerator.Next("QR", _authHelper.CurrentAccountOrganizationId());
+
+                // ثبت حرکت با Type کوارانتین و توضیح Release
+                var movement = StockMovement.CreateQuarantine(
+                    number,
+                    item.PartId,
+                    storeId,
+                    item.Quantity ?? 1,
+                    item.SerialNumber ?? string.Empty,
+                    item.BatchNumber ?? string.Empty,
+                    item.Id,
+                    item.OwnerOrganizationId,
+                    null,
+                    "QuarantineRelease",
+                    note ?? "Release from quarantine",
+                    userId);
+
+                _movementRepository.Create(movement);
+                _itemRepository.SaveChanges();
+                _movementRepository.SaveChanges();
+
+                return result.Succeeded("قلم از قرنطینه خارج شد.");
+            }
+            catch (Exception ex)
+            {
+                return result.Failed(ex.Message);
+            }
         }
 
         public OperationResult Scrap(ScrapInventoryCommand command)

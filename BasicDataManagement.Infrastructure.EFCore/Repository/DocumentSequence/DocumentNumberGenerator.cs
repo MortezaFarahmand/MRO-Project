@@ -13,18 +13,19 @@ namespace BasicDataManagement.Infrastructure.EFCore.Repository.DocumentSequence
             _context = context;
         }
 
-        public string Next(string documentType, int? baseId = null)
+        public string Next(string documentType, long? organizationId = null)
         {
             var year = DateTime.Now.Year;
             var prefix = string.IsNullOrWhiteSpace(documentType)
                 ? "DOC"
                 : documentType.Trim().ToUpper();
+            var organizationKey = organizationId ?? 0;
 
             var last = _context.DocumentSequences
                 .FirstOrDefault(x =>
                     x.DocumentType == prefix &&
                     x.Year == year &&
-                    x.BaseId == baseId);
+                    x.OrganizationId == organizationKey);
 
             if (last == null)
             {
@@ -32,7 +33,7 @@ namespace BasicDataManagement.Infrastructure.EFCore.Repository.DocumentSequence
                 {
                     DocumentType = prefix,
                     Year = year,
-                    BaseId = baseId,
+                    OrganizationId = organizationKey,
                     LastValue = 1
                 };
                 _context.DocumentSequences.Add(last);

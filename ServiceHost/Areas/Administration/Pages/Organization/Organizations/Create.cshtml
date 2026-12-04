@@ -293,8 +293,36 @@
             </div>        
         </div>
 
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label asp-for="CapabilityProfile" class="control-label">Capability profile</label>
+                    <select class="form-control js-capability-profile" asp-for="CapabilityProfile">
+                        <option value="0">Custom</option>
+                        <option value="1">Supplier</option>
+                        <option value="2">Airline / GA</option>
+                        <option value="3">Cargo</option>
+                        <option value="4">Logistics</option>
+                        <option value="5">MRO</option>
+                        <option value="6">CAMO office</option>
+                        <option value="7">Sales office</option>
+                        <option value="8">Full</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="stores" asp-for="HasStores" /> Stores</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="purchasing" asp-for="HasPurchasing" /> Purchasing</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="partSales" asp-for="HasPartSales" /> Part sales</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="shop" asp-for="HasMroShop" /> MRO shop</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="camo" asp-for="HasCamo" /> CAMO</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="operator" asp-for="HasOperator" /> Operator</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="cargo" asp-for="HasCargo" /> Cargo</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="tooling" asp-for="HasTooling" /> Tooling</label></div>
+            <div class="col-md-4"><label class="checkbox-inline"><input class="js-capability" data-cap="finance" asp-for="HasInventoryFinance" /> Inventory finance</label></div>
+        </div>
     </div>
- 
 
     <div class="modal-footer">
         <button type="button" class="btn btn-default waves-effect" data-dismiss="modal">Close</button>

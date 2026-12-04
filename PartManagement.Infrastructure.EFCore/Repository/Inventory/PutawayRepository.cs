@@ -1,7 +1,5 @@
 ﻿using _0_Framework.Infrastructure;
 using Microsoft.EntityFrameworkCore;
-using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
-using PartManagement.Domain.InventoryAgg.InventoryItemAgg.Enum;
 using PartManagement.Domain.InventoryAgg.PutawayAgg;
 
 namespace PartManagement.Infrastructure.EFCore.Repository.Inventory

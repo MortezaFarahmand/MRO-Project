@@ -50,7 +50,7 @@ namespace ServiceHost.Areas.Administration.Pages.Part.Inventory.Issues
             CanOverridePendingPutaway =
                 _authHelper.CurrentAccountIsAdmin()
                 || _authHelper.CurrentAccountIsOrganizationAdmin();
-                //|| _authHelper.HasPermission("Inventory_IssueOverridePendingPutaway");
+                ////|| _authHelper.HasPermission("Inventory_IssueOverridePendingPutaway");
 
             var orgId = _authHelper.CurrentAccountIsAdmin()
                 ? (long?)null

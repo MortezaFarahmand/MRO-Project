@@ -12,13 +12,22 @@ using Microsoft.Extensions.DependencyInjection;
 using PartManagement.Application;
 using PartManagement.Application.Basic_data;
 using PartManagement.Application.Contracts.Basic_data.EquipmentType;
+using PartManagement.Application.Contracts.Inventory.Adjustment;
+using PartManagement.Application.Contracts.Inventory.Allocation;
 using PartManagement.Application.Contracts.Inventory.InventoryItem;
+using PartManagement.Application.Contracts.Inventory.InventoryItem.Queries;
 using PartManagement.Application.Contracts.Inventory.Issue;
+using PartManagement.Application.Contracts.Inventory.IssueRequest;
 using PartManagement.Application.Contracts.Inventory.Putaway;
 using PartManagement.Application.Contracts.Inventory.Receipt;
 using PartManagement.Application.Contracts.Inventory.ReceivingInspection;
 using PartManagement.Application.Contracts.Inventory.Return;
+using PartManagement.Application.Contracts.Inventory.Scrap;
+using PartManagement.Application.Contracts.Inventory.StockCount;
+using PartManagement.Application.Contracts.Inventory.StockLevel;
+using PartManagement.Application.Contracts.Inventory.StockLevel.Queries;
 using PartManagement.Application.Contracts.Inventory.StockMovement;
+using PartManagement.Application.Contracts.Inventory.StockMovement.Queries;
 using PartManagement.Application.Contracts.Inventory.Transfer;
 using PartManagement.Application.Contracts.Part;
 using PartManagement.Application.Contracts.Stock.Putaway;
@@ -33,10 +42,16 @@ using PartManagement.Application.Stock.Services;
 using PartManagement.Application.StockApplications;
 using PartManagement.Configuration.Permissions;
 using PartManagement.Domain.Basic_data.EquipmentTypeAgg;
+using PartManagement.Domain.InventoryAgg.AdjustmentAgg;
+using PartManagement.Domain.InventoryAgg.AllocationAgg;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
+using PartManagement.Domain.InventoryAgg.IssueRequestAgg;
 using PartManagement.Domain.InventoryAgg.PutawayAgg;
 using PartManagement.Domain.InventoryAgg.ReceiptAgg;
 using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg;
+using PartManagement.Domain.InventoryAgg.ScrapAgg;
+using PartManagement.Domain.InventoryAgg.StockCountAgg;
+using PartManagement.Domain.InventoryAgg.StockLevelAgg;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg;
 using PartManagement.Domain.InventoryAgg.TransferAgg;
 using PartManagement.Domain.PartAgg;
@@ -94,8 +109,30 @@ namespace PartManagement.Configuration
             services.AddTransient<IIssueApplication, IssueApplication>();
             services.AddTransient<IInventoryIssueGuard, InventoryIssueGuard>();
 
-            //services.AddTransient<IStockTransferRepository, StockTransferRepository>();
+            services.AddTransient<IStockTransferRepository, StockTransferRepository>();
             services.AddTransient<IStockTransferApplication, StockTransferApplication>();
+
+            services.AddTransient<IStockAdjustmentRepository, StockAdjustmentRepository>();
+            services.AddTransient<IStockAdjustmentApplication, StockAdjustmentApplication>();
+
+            services.AddTransient<IStockScrapRepository, StockScrapRepository>();
+            services.AddTransient<IStockScrapApplication, StockScrapApplication>();
+
+            services.AddTransient<IStockAllocationRepository, StockAllocationRepository>();
+            services.AddTransient<IStockAllocationApplication, StockAllocationApplication>();
+
+            services.AddTransient<IPartStoreStockLevelRepository, PartStoreStockLevelRepository>();
+            services.AddTransient<IPartStoreStockLevelApplication, PartStoreStockLevelApplication>();
+            services.AddTransient<IStockLevelQuery, StockLevelQuery>();
+
+            services.AddTransient<IInventoryItemQuery, InventoryItemQuery>();
+            services.AddTransient<IStockMovementQuery, StockMovementQuery>();
+
+            services.AddTransient<IStockCountRepository, StockCountRepository>();
+            services.AddTransient<IStockCountApplication, StockCountApplication>();
+
+            services.AddTransient<IIssueRequestRepository, IssueRequestRepository>();
+            services.AddTransient<IIssueRequestApplication, IssueRequestApplication>();
 
             services.AddTransient<IReturnToStockApplication, ReturnToStockApplication>();
 

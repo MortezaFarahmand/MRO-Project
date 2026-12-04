@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AccountManagement.Configuration")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9d2450c1c9f744770079e2b3073a1f56b1054e48")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ceaf4c4ebda1bc42dc789754558863ddca5e00d1")]
 [assembly: System.Reflection.AssemblyProductAttribute("AccountManagement.Configuration")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AccountManagement.Configuration")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

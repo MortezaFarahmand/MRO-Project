@@ -63,7 +63,7 @@ namespace PartManagement.Infrastructure.EFCore.Repository.Inventory
                 q = q.Where(x => x.Number.Contains(n));
             }
 
-            return q.OrderByDescending(x => x.Id).Take(200).ToList();
+            return q.OrderBy(x => x.Id).Take(200).ToList();
         }
 
     }

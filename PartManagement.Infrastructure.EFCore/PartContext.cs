@@ -1,9 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PartManagement.Domain.Basic_data.EquipmentTypeAgg;
+using PartManagement.Domain.InventoryAgg.AdjustmentAgg;
+using PartManagement.Domain.InventoryAgg.AllocationAgg;
 using PartManagement.Domain.InventoryAgg.InventoryItemAgg;
+using PartManagement.Domain.InventoryAgg.IssueRequestAgg;
 using PartManagement.Domain.InventoryAgg.PutawayAgg;
 using PartManagement.Domain.InventoryAgg.ReceiptAgg;
 using PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg;
+using PartManagement.Domain.InventoryAgg.ScrapAgg;
+using PartManagement.Domain.InventoryAgg.StockCountAgg;
+using PartManagement.Domain.InventoryAgg.StockLevelAgg;
 using PartManagement.Domain.InventoryAgg.StockMovementAgg;
 using PartManagement.Domain.InventoryAgg.TransferAgg;
 using PartManagement.Domain.PartAgg;
@@ -34,6 +40,17 @@ namespace PartManagement.Infrastructure.EFCore
         public DbSet<PutawayLine> PutawayLines { get; set; }
         public DbSet<StockTransfer> StockTransfers { get; set; }
         public DbSet<StockTransferLine> StockTransferLines { get; set; }
+        public DbSet<StockAdjustment> StockAdjustments { get; set; }
+        public DbSet<StockAdjustmentLine> StockAdjustmentLines { get; set; }
+        public DbSet<StockScrap> StockScraps { get; set; }
+        public DbSet<StockScrapLine> StockScrapLines { get; set; }
+        public DbSet<StockAllocation> StockAllocations { get; set; }
+        public DbSet<StockAllocationLine> StockAllocationLines { get; set; }
+        public DbSet<PartStoreStockLevel> PartStoreStockLevels { get; set; }
+        public DbSet<StockCount> StockCounts { get; set; }
+        public DbSet<IssueRequest> IssueRequests { get; set; }
+        public DbSet<IssueRequestLine> IssueRequestLines { get; set; }
+
 
 
         public PartContext(DbContextOptions<PartContext> options) : base(options)

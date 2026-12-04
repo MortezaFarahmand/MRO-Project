@@ -54,7 +54,16 @@ namespace OrganizationManagement.Infrastructure.EFCore.Repository
                 CanonicalAddress = x.CanonicalAddress,
                 Keywords = x.Keywords,
                 OrganizationGroupId = x.OrganizationGroupId,
-                EntitiId = x.EntitiId
+                EntitiId = x.EntitiId,
+                HasStores = x.HasStores,
+                HasPurchasing = x.HasPurchasing,
+                HasPartSales = x.HasPartSales,
+                HasMroShop = x.HasMroShop,
+                HasCamo = x.HasCamo,
+                HasOperator = x.HasOperator,
+                HasCargo = x.HasCargo,
+                HasTooling = x.HasTooling,
+                HasInventoryFinance = x.HasInventoryFinance
                 //Entiti = x.Entiti.Name
 
             }).FirstOrDefault(x => x.Id == id);

@@ -24,17 +24,10 @@ namespace PartManagement.Infrastructure.EFCore.Repository
         {
             return _context.StockMovements
                 .Where(x => x.PartId == partId)
-                .OrderByDescending(x => x.MovementDate)
+                .OrderBy(x => x.MovementDate)
                 .ToList();
         }
 
-        public List<StockMovement> GetByInventoryItemId(long inventoryItemId)
-        {
-            return _context.StockMovements
-                .Where(x => x.InventoryItemId == inventoryItemId)
-                .OrderByDescending(x => x.MovementDate)
-                .ToList();
-        }
 
         public List<StockMovement> Search(
             string movementNumber,
@@ -65,7 +58,30 @@ namespace PartManagement.Infrastructure.EFCore.Repository
                 query = query.Where(x => x.MovementDate <= toDate.Value);
 
             return query.Include(x => x.Part)
-                .OrderByDescending(x => x.MovementDate)
+                .OrderBy(x => x.MovementDate)
+                .ToList();
+        }
+
+        public List<StockMovement> GetByInventoryItemId(long inventoryItemId)
+        {
+            return _context.StockMovements
+                .Where(x => x.InventoryItemId == inventoryItemId)
+                .OrderBy(x => x.Id)
+                .Take(200)
+                .ToList();
+        }
+
+        public List<StockMovement> GetByStoreId(long storeId, int take)
+        {
+            if (take <= 0)
+                take = 100;
+            if (take > 500)
+                take = 500;
+
+            return _context.StockMovements
+                .Where(x => x.FromStoreId == storeId)
+                .OrderBy(x => x.Id)
+                .Take(take)
                 .ToList();
         }
     }

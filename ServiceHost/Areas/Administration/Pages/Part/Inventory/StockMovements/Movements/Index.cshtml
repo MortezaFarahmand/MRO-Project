@@ -1,0 +1,76 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.StockMovements.Movements.IndexModel
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "Stock Movements / تاریخچه حرکت";
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">Filter</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <input type="number" class="form-control" asp-for="InventoryItemId" placeholder="Inventory Item Id" />
+                    <input type="number" class="form-control m-l-5" asp-for="StoreId" placeholder="Store Id" />
+                    <button type="submit" class="btn btn-success m-l-10">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Movements (@Model.Movements.Count)</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Number</th>
+                            <th>Type</th>
+                            <th>Part</th>
+                            <th>Item</th>
+                            <th>Store</th>
+                            <th>Qty</th>
+                            <th>Serial</th>
+                            <th>Batch</th>
+                            <th>Related</th>
+                            <th>Note</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.Movements)
+                        {
+                            <tr>
+                                <td>@m.Id</td>
+                                <td>@m.MovementNumber</td>
+                                <td>@m.MovementType</td>
+                                <td>@m.PartId</td>
+                                <td>@m.InventoryItemId</td>
+                                <td>@m.StoreId</td>
+                                <td>@m.Quantity</td>
+                                <td>@m.SerialNumber</td>
+                                <td>@m.BatchNumber</td>
+                                <td>@m.RelatedDocumentType @m.RelatedDocumentId</td>
+                                <td>@m.Note</td>
+                                <td>@m.CreationDate</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -69,7 +69,7 @@ public class PutawayApplication : IPutawayApplication
         if (command.Lines == null || !command.Lines.Any())
             return result.Failed("حداقل یک خط لازم است.");
 
-        var movementNumber = _documentNumberGenerator.Next("PA");
+        var movementNumber = _documentNumberGenerator.Next("PA", _authHelper.CurrentAccountOrganizationId());
 
         try
         {

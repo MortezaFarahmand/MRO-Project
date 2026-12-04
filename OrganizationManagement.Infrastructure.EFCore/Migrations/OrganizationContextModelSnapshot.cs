@@ -22,34 +22,6 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("BasicDataManagement.Domain.EntitiAgg.Entiti", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("CreationDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Remark")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Entiti");
-                });
-
             modelBuilder.Entity("OrganizationManagement.Domain.ApprovalAutorityAgg.ApprovalAuthority", b =>
                 {
                     b.Property<long>("Id")
@@ -73,6 +45,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                     b.Property<long>("CountryId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
@@ -80,6 +55,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Keywords")
                         .HasMaxLength(255)
@@ -100,6 +78,12 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                     b.Property<string>("MetaDescription")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("NameEn")
                         .IsRequired()
@@ -151,6 +135,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
@@ -174,7 +161,37 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("HasCamo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasCargo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasInventoryFinance")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasMroShop")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasOperator")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasPartSales")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasPurchasing")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasStores")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasTooling")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<string>("Keywords")
@@ -200,6 +217,12 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                     b.Property<string>("MetaDescription")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("NameEn")
                         .IsRequired()
@@ -255,8 +278,6 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EntitiId");
-
                     b.HasIndex("OrganizationGroupId");
 
                     b.ToTable("Organizations", (string)null);
@@ -286,6 +307,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
@@ -302,8 +326,17 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
@@ -318,6 +351,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
@@ -325,9 +361,18 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .HasMaxLength(100000)
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MetaDescription")
                         .HasMaxLength(100000)
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -359,6 +404,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
@@ -367,6 +415,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .HasMaxLength(100000)
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Keywords")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -374,6 +425,12 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                     b.Property<string>("MetaDescription")
                         .HasMaxLength(100000)
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -417,11 +474,23 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                     b.Property<long?>("ApprovalAuthorityId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsRemoved")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
 
                     b.Property<long>("OrganizationId")
                         .HasColumnType("bigint");
@@ -461,6 +530,9 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                     b.Property<bool>("Activate")
                         .HasColumnType("bit");
 
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreationDate")
                         .HasColumnType("datetime2");
 
@@ -468,9 +540,18 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
                         .HasMaxLength(100000)
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MetaDescription")
                         .HasMaxLength(100000)
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("ModifiedBy")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -496,19 +577,11 @@ namespace OrganizationManagement.Infrastructure.EFCore.Migrations
 
             modelBuilder.Entity("OrganizationManagement.Domain.OrganizationAgg.Organization", b =>
                 {
-                    b.HasOne("BasicDataManagement.Domain.EntitiAgg.Entiti", "Entiti")
-                        .WithMany()
-                        .HasForeignKey("EntitiId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("OrganizationManagement.Domain.OrganizationGroupAgg.OrganizationGroup", "Group")
                         .WithMany("Organizations")
                         .HasForeignKey("OrganizationGroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Entiti");
 
                     b.Navigation("Group");
                 });

@@ -4,7 +4,8 @@
     {
         /// <summary>
         /// مثال: documentType = "SM" → SM-2026-000123
+        /// organizationId خالی یعنی شمارندهٔ سراسری با کلید صفر.
         /// </summary>
-        string Next(string documentType, int? baseId = null);
+        string Next(string documentType, long? organizationId = null);
     }
 }

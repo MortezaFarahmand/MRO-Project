@@ -12,10 +12,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Inventory\Adjustment\Queries\" />
+    <Folder Include="Inventory\Allocation\Queries\" />
     <Folder Include="Inventory\Issue\Queries\" />
     <Folder Include="Inventory\Putaway\Queries\" />
     <Folder Include="Inventory\ReceivingInspection\Queries\" />
     <Folder Include="Inventory\Return\Queries\" />
+    <Folder Include="Inventory\Scrap\Queries\" />
     <Folder Include="Inventory\Transfer\Queries\" />
     <Folder Include="QueryHandlers\Common\" />
     <Folder Include="Stock\Queries\" />

@@ -15,6 +15,8 @@ namespace PartManagement.Application.Contracts.Inventory.InventoryItem
         OperationResult ReturnToStock(ReturnToStockCommand command);
         OperationResult SendForRepair(long id);
         OperationResult Quarantine(QuarantineInventoryCommand command);
+        OperationResult Quarantine(long inventoryItemId, string note);
+        OperationResult ReleaseQuarantine(long inventoryItemId, string note);
         OperationResult Scrap(ScrapInventoryCommand command);
 
         InventoryItemDto GetById(long id);

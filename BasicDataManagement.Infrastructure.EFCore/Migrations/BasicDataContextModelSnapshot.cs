@@ -638,14 +638,16 @@ namespace BasicDataManagement.Infrastructure.EFCore.Migrations
                     b.Property<long>("LastValue")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("OrganizationId")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("Year")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DocumentType", "Year", "BaseId")
-                        .IsUnique()
-                        .HasFilter("[BaseId] IS NOT NULL");
+                    b.HasIndex("DocumentType", "Year", "OrganizationId")
+                        .IsUnique();
 
                     b.ToTable("DocumentSequences", (string)null);
                 });

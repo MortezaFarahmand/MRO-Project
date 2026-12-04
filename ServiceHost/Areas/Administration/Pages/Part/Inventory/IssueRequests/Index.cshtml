@@ -1,0 +1,237 @@
+﻿@page
+@model ServiceHost.Areas.Administration.Pages.Part.Inventory.IssueRequests.IndexModel
+@using PartManagement.Domain.InventoryAgg.IssueRequestAgg.Enums
+@{
+    Layout = "Shared/_AdminLayout";
+    ViewData["title"] = "درخواست خروج";
+    var flash = Model.Message ?? TempData["Message"] as string;
+}
+
+<div class="row">
+    <div class="col-sm-12">
+        <h3 class="page-title pull-left">@ViewData["title"]</h3>
+        <button type="button" class="btn btn-success pull-right" data-toggle="modal" data-target="#createModal">
+            درخواست جدید
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(flash))
+{
+    <div class="alert @(flash.StartsWith("خطا") ? "alert-danger" : "alert-info") alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">×</button>
+        @flash
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">فیلتر</h3></div>
+            <div class="panel-body">
+                <form method="get" class="form-inline">
+                    <select class="form-control" asp-for="StoreId" asp-items="Model.Stores">
+                        <option value="">— انبار —</option>
+                    </select>
+                    <select class="form-control m-l-5" asp-for="Status" asp-items="Model.StatusOptions">
+                        <option value="">— وضعیت —</option>
+                    </select>
+                    <button type="submit" class="btn btn-success m-l-10">جستجو</button>
+                    <a class="btn btn-primary m-l-5" asp-page="./Index">نمایش همه</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><h3 class="panel-title">درخواست‌ها (@Model.Items.Count)</h3></div>
+            <div class="panel-body">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>شماره</th>
+                            <th>انبار</th>
+                            <th>WO</th>
+                            <th>هواپیما</th>
+                            <th>وضعیت</th>
+                            <th>خطوط</th>
+                            <th>یادداشت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Items)
+                        {
+                            <tr>
+                                <td>@r.Number</td>
+                                <td>@r.StoreId</td>
+                                <td>@(r.WorkOrderId?.ToString() ?? "—")</td>
+                                <td>@(r.AircraftId?.ToString() ?? "—")</td>
+                                <td>
+                                    @if (r.Status == IssueRequestStatus.Draft)
+                                    {
+                                        <span class="label label-default">@r.Status</span>
+                                    }
+                                    else if (r.Status == IssueRequestStatus.Submitted)
+                                    {
+                                        <span class="label label-info">@r.Status</span>
+                                    }
+                                    else if (r.Status == IssueRequestStatus.Approved)
+                                    {
+                                        <span class="label label-success">@r.Status</span>
+                                    }
+                                    else if (r.Status == IssueRequestStatus.Rejected || r.Status == IssueRequestStatus.Cancelled)
+                                    {
+                                        <span class="label label-danger">@r.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-primary">@r.Status</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(r.Lines?.Count ?? 0)
+                                    @if (r.Lines != null && r.Lines.Any())
+                                    {
+                                        <br />
+
+                                        <small>
+                                            @string.Join(" | ", r.Lines.Select(l => $"P{l.PartId}: {l.QuantityRequested}"))
+                                        </small>
+                                    }
+                                </td>
+                                <td>@r.Note</td>
+                                <td>
+                                    @if (r.Status == IssueRequestStatus.Draft)
+                                    {
+                                        <form method="post" asp-page-handler="Submit" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <button type="submit" class="btn btn-info btn-xs">ارسال</button>
+                                        </form>
+                                        <form method="post" asp-page-handler="Cancel" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <button type="submit" class="btn btn-default btn-xs"
+                                                    onclick="return confirm('لغو شود؟');">
+                                                لغو
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (r.Status == IssueRequestStatus.Submitted)
+                                    {
+                                        <button type="button" class="btn btn-success btn-xs btn-approve"
+                                                data-id="@r.Id"
+                                                data-lines="@string.Join(",", r.Lines.Select(l => l.Id + ":" + l.QuantityRequested))">
+                                            تأیید
+                                        </button>
+                                        <form method="post" asp-page-handler="Reject" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <button type="submit" class="btn btn-danger btn-xs"
+                                                    onclick="return confirm('رد شود؟');">
+                                                رد
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">×</button>
+                    <h4 class="modal-title">درخواست خروج جدید</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>انبار</label>
+                        <select class="form-control" asp-for="CreateCommand.StoreId" asp-items="Model.Stores" required>
+                            <option value="">— انتخاب انبار —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Work Order Id</label>
+                        <input type="number" class="form-control" asp-for="CreateCommand.WorkOrderId" />
+                    </div>
+                    <div class="form-group">
+                        <label>Aircraft Id</label>
+                        <input type="number" class="form-control" asp-for="CreateCommand.AircraftId" />
+                    </div>
+                    <div class="form-group">
+                        <label>خطوط (PartId:Qty)</label>
+                        <input type="text" name="LineEntries" class="form-control" placeholder="مثال: 10:2, 15:1" required />
+                        <span class="help-block">شناسه قطعه و مقدار درخواستی را با ویرگول جدا کنید.</span>
+                    </div>
+                    <div class="form-group">
+                        <label>یادداشت</label>
+                        <textarea class="form-control" asp-for="CreateCommand.Note" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-success">ثبت پیش‌نویس</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="Approve">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">×</button>
+                    <h4 class="modal-title">تأیید درخواست</h4>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" asp-for="ApproveCommand.IssueRequestId" id="approveRequestId" />
+                    <div id="approveLinesContainer"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-success">تأیید</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Parse LineEntries on create (simple client-side helper if needed)
+        $(document).on('click', '.btn-approve', function () {
+            var id = $(this).data('id');
+            var lines = $(this).data('lines').toString().split(',');
+            $('#approveRequestId').val(id);
+            var html = '';
+            for (var i = 0; i < lines.length; i++) {
+                var parts = lines[i].split(':');
+                html += '<div class="form-group">';
+                html += '<label>خط ' + parts[0] + ' (درخواست: ' + parts[1] + ')</label>';
+                html += '<input type="hidden" name="ApproveCommand.Lines[' + i + '].LineId" value="' + parts[0] + '" />';
+                html += '<input type="number" step="0.0001" class="form-control" name="ApproveCommand.Lines[' + i + '].QuantityApproved" value="' + parts[1] + '" />';
+                html += '</div>';
+            }
+            $('#approveLinesContainer').html(html);
+            $('#approveModal').modal('show');
+        });
+    </script>
+}

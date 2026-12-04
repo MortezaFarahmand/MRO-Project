@@ -177,8 +177,34 @@
     <script src="~/AdminTheme/assets/datatables/dataTables.bootstrap.js"></script>
 
     <script type="text/javascript">
+        var capabilityPresets = {
+            1: { stores: true, purchasing: true, partSales: true },
+            2: { stores: true, purchasing: true, camo: true, operator: true, tooling: true },
+            3: { stores: true, purchasing: true, operator: true, cargo: true },
+            4: { stores: true, purchasing: true, cargo: true },
+            5: { stores: true, purchasing: true, shop: true, tooling: true },
+            6: { stores: true, camo: true },
+            7: { stores: true, partSales: true },
+            8: { stores: true, purchasing: true, partSales: true, shop: true, camo: true, operator: true, cargo: true, tooling: true, finance: true }
+        };
+
         $(document).ready(function () {
             $('#datatable').dataTable();
+        });
+
+        $(document).on('change', '.js-capability-profile', function () {
+            var profile = $(this).val();
+            var form = $(this).closest('form');
+            var inputs = form.find('.js-capability');
+            if (profile === '0') {
+                inputs.prop('disabled', false);
+                return;
+            }
+            var preset = capabilityPresets[profile] || {};
+            inputs.each(function () {
+                $(this).prop('checked', !!preset[$(this).data('cap')]);
+            });
+            inputs.prop('disabled', true);
         });
     </script>
 }

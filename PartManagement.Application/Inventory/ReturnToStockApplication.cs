@@ -55,7 +55,7 @@ public class ReturnToStockApplication : IReturnToStockApplication
             if (putaway)
                 item.MarkNeedsPutaway(true);
 
-            var movementNumber = _documentNumberGenerator.Next("RT");
+            var movementNumber = _documentNumberGenerator.Next("RT", _authHelper.CurrentAccountOrganizationId());
             var movement = StockMovement.CreateReturnToStock(
                 movementNumber,
                 item.PartId,

@@ -198,6 +198,14 @@ namespace PartManagement.Domain.InventoryAgg.ReceivingInspectionAgg
             Status = InspectionStatus.Overridden;
         }
 
+        public void LinkInventoryItem(long inventoryItemId)
+        {
+            if (inventoryItemId <= 0)
+                throw new InvalidOperationException("شناسه موجودی نامعتبر است.");
+
+            InventoryItemId = inventoryItemId;
+        }
+
         /// <summary>
         /// آیا موجودی می‌تواند وارد چیدمان/فرایند بعدی شود؟
         /// </summary>
